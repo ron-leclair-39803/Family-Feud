@@ -2,515 +2,760 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Word Spies</title>
-<meta name="claude:search" content="A two-team word-association party game for the living room TV, with a QR code to join from a phone, on a 5 by 5 grid of word cards, in the style of classic spymaster clue games. Spymasters give one-word clues so teammates find their team's words while avoiding the assassin card. Players share one board over a video call; spymasters open the same game code on their own device to see the secret key. Dark tabletop look with red and blue teams and paper word tiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Feud Night</title>
+<meta name="claude:search" content="A host-run family game show board for playing a survey-style feud game on a TV. The host loads their own questions and point values, then reveals answers on flipping tiles, gives strikes, awards the pot and runs a timed fast money bonus round. It has face-off buzzers with lockout, a separate audience window, and a question library with a game builder, and phone buzzers that players join by scanning a QR code. Bright blue and gold game show look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#161d2a;--bg2:#1f2838;--ink:#eef1f6;--mut:#9aa6ba;--red:#e5484d;--redd:#8f2125;--blue:#3d8bfd;--blued:#1b4a94;--paper:#efe6d2;--pink:#2a2216;--neu:#b8ab8e;--sin:#07080b}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--navy:#04102e;--deep:#0a2a78;--gold:#ffc21a;--red:#ec1c24;--ink:#fff;--muted:#a9b9e6;--line:#3a6cf0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--bg2);box-shadow:inset 0 0 0 1px #ffffff22}
-button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
-input,select{font-size:16px;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#0f1520;padding:0 12px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-h1,h2{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0;font-weight:400}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 25%,#1d56dc 0%,#0a2a78 45%,#04102e 100%);color:var(--ink);font:17px/1.35 'Barlow Condensed','Arial Narrow',sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.A{font-family:Anton,Impact,sans-serif;font-weight:400}
+.b{min-height:42px;padding:6px 13px;border-radius:8px;border:1px solid var(--line);background:#0b2f86;cursor:pointer;font-weight:600;font-size:16px}
+.b:hover{background:#1550c8}.b.on{background:var(--gold);color:#061a52;border-color:var(--gold)}.b.red{background:#7a0d12;border-color:var(--red)}.b.red:hover{background:#a3141b}
+.b.gold{background:var(--gold);color:#061a52;border-color:var(--gold)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.phone{font-size:16px}.phone #stage{padding:2vmin}.phone .grid{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)}.phone .grid.sd{grid-auto-rows:minmax(0,22vh);align-content:center}.phone .tgrid{grid-template-columns:1fr 1fr}.phone .tl ol{columns:1}
+#pbar{background:#020a22;border-top:3px solid var(--gold);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center}
+#pmsg{font-size:17px;font-weight:600;text-align:center;min-height:1.3em}
+#pbuzz{width:min(82vw,360px);height:min(26vh,160px);border-radius:999px;border:6px solid #fff;background:radial-gradient(circle at 50% 35%,#ff6a6a,#d0141d 60%,#7a0d12);color:#fff;font:min(14vw,66px)/1 Anton,Impact,sans-serif;box-shadow:0 10px 0 #5a070c,0 14px 30px #000a;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none;padding:0 16px}
+#pbuzz:active{transform:translateY(6px);box-shadow:0 4px 0 #5a070c}
+#pbuzz:disabled{background:#1d2b55;border-color:#3a4a7a;color:#c5d0ef;box-shadow:none;font:600 min(6vw,26px)/1.15 'Barlow Condensed',sans-serif;transform:none}
+#pbuzz.won{background:radial-gradient(circle,#ffe27a,#ffc21a 60%,#b07800);color:#061a52;border-color:#fff;font:min(10vw,48px)/1 Anton,Impact,sans-serif}
+#pjoin{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 25%,#1d56dc,#0a2a78 50%,#04102e);display:grid;place-items:center;padding:20px}
+#pjoin[hidden]{display:none}
+#pjoin form{display:grid;gap:14px;width:min(420px,100%);text-align:center}
+#pjoin h1{margin:0;font:400 clamp(34px,11vw,64px)/1.05 Anton,Impact,sans-serif;color:var(--gold)}
+#pjoin p{margin:0;font-size:18px}
+#pjoin input{min-height:56px;font-size:22px;border-radius:12px;border:2px solid var(--gold);background:#061a52;text-align:center;padding:6px 12px}
+#pjoin .b{min-height:56px;font-size:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:18px 0 10px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(32px,6vw,48px)}
-h1 b{color:var(--red);font-weight:400}h1 i{color:var(--blue);font-style:normal}
-.code{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:15px}
-.code strong{color:var(--ink);font-size:20px;letter-spacing:.02em;background:var(--bg2);padding:6px 12px;border-radius:8px}
+#stage{position:relative;display:flex;flex-direction:column;gap:1.6vmin;padding:2.2vmin 3vmin;overflow:hidden}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2.5vmin}
+.team{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#0b2f86,#061a52);border:.5vmin solid #2c55c4;border-radius:2vmin;padding:.8vmin 2vmin;transition:border-color .3s,box-shadow .3s,transform .3s}
+.team .name{font-size:clamp(15px,3.4vmin,46px);font-weight:700;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.team b{font:clamp(26px,7.5vmin,104px)/1 Anton,Impact,sans-serif}
+.team.ctl{border-color:var(--gold);box-shadow:0 0 4vmin #ffc21a88}
+.team.won{transform:scale(1.04)}
+.pot{text-align:center;background:#020a22;border:.6vmin solid var(--gold);border-radius:2vmin;padding:.6vmin 3.5vmin}
+.pot small{display:block;font-size:clamp(13px,2.4vmin,32px);color:var(--muted);font-weight:600}
+.pot b{font:clamp(30px,9vmin,124px)/1.05 Anton,Impact,sans-serif}
+.q{font-size:clamp(18px,4.3vmin,58px);font-weight:700;text-align:center;line-height:1.1;min-height:1.3em}
+.grid{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vmin;padding:1.6vmin;background:#020a22;border:.8vmin solid var(--gold);border-radius:2.5vmin;box-shadow:0 0 0 .5vmin #020a22,0 2vmin 6vmin #0008}
+.grid.sd{grid-template-columns:minmax(0,1fr);padding:5vmin 10%}
+.slot{perspective:1200px;container-type:size;min-height:0}
+.in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.slot.on .in{transform:rotateX(-180deg)}
+.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1vmin;display:flex;align-items:center;overflow:hidden}
+.front{justify-content:center;background:linear-gradient(#2f72ff,#0c3596);border:.3vmin solid #79a2ff}
+.num{display:grid;place-items:center;width:2.1em;height:1.35em;border-radius:50%;background:#061a52;border:.4vmin solid #ffffff55;font:min(5vmin,66px,58cqh)/1 Anton,Impact,sans-serif}
+.back{transform:rotateX(180deg);background:linear-gradient(#ffffff,#c8d6f7);color:#061a52;justify-content:space-between;padding-left:2.2vmin;border:.3vmin solid #fff}
+.ans{font-weight:700;font-size:min(4.4vmin,60px,56cqh);text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{align-self:stretch;display:grid;place-items:center;min-width:2.3em;background:#0b2f86;color:#fff;font:min(4.8vmin,64px,62cqh)/1 Anton,Impact,sans-serif}
+.slot.empty .front{background:#0a1f5c;border-color:#17358a}
+.strk{display:flex;justify-content:center;gap:1.6vmin;min-height:6vmin}
+.strk i{font:normal clamp(20px,6vmin,80px)/1 Anton,Impact,sans-serif;color:#ffffff18;-webkit-text-stroke:.25vmin #ffffff30}
+.strk i.on{color:var(--red);-webkit-text-stroke:.25vmin #fff}
+.splash{flex:1;display:grid;place-content:center;text-align:center;gap:3vmin;background:repeating-conic-gradient(from 0deg at 50% 55%,#ffffff0a 0 6deg,transparent 6deg 12deg)}
+.splash h1{margin:0;font:clamp(40px,13vmin,190px)/1 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 .8vmin 0 #a35a00,0 1.6vmin 4vmin #0009;letter-spacing:.01em}
+.splash .vs{display:flex;gap:4vmin;justify-content:center;align-items:center;font-size:clamp(20px,6vmin,80px);font-weight:700}
+.splash .vs em{font:normal clamp(16px,4vmin,54px) Anton,Impact,sans-serif;color:var(--muted)}
+.splash .big{font:clamp(26px,9vmin,130px)/1 Anton,Impact,sans-serif}
+.splash .sub{font-size:clamp(16px,3.5vmin,48px);color:var(--muted)}
+.sb{display:grid;grid-template-columns:repeat(2,minmax(0,min(34vw,560px)));gap:4vmin;justify-content:center;margin-top:2vmin}
+.sb .team b{font-size:clamp(40px,14vmin,200px)}.sb .team .name{font-size:clamp(18px,4.6vmin,60px)}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.team .up{font-size:clamp(12px,2.3vmin,30px);font-weight:600;color:#dfe7ff}.team .up:empty{display:none}
+.ttl{gap:2.5vmin}.ttl h1{font-size:clamp(32px,10vmin,150px)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4vmin;align-items:start;width:min(94vw,1500px);margin:0 auto}
+.tl{background:#061a52d9;border:.5vmin solid var(--gold);border-radius:2vmin;padding:1.5vmin 2.5vmin;min-height:28vmin}
+.tl h3{margin:0 0 1vmin;color:var(--gold);font:400 clamp(20px,5vmin,70px)/1.1 Anton,Impact,sans-serif}
+.tl ol{list-style:none;margin:0;padding:0;columns:2;column-gap:2vmin;font-size:clamp(14px,2.9vmin,40px);font-weight:700;line-height:1.35}
+.tl .mt{color:var(--muted);font-weight:500;column-span:all}
+.qr{display:grid;justify-items:center;gap:1.2vmin;width:34vmin}
+.qrc{background:#fff;padding:1.4vmin;border-radius:1.6vmin;width:30vmin;height:30vmin}.qrc svg{width:100%;height:100%;display:block}
+.qr b{font-size:clamp(14px,2.6vmin,36px)}.wq{font-size:clamp(12px,2.3vmin,30px);color:var(--gold)}
+.vs2{font:normal clamp(20px,6vmin,80px) Anton,Impact,sans-serif;color:var(--muted);align-self:center}
+#ov .bz small{display:block;font:600 5vmin/1.2 'Barlow Condensed',sans-serif;color:#fff;text-shadow:none}
+.wait{margin:auto;font-size:28px;color:var(--muted);text-align:center;padding:20px}
 </style>
-<header class="wrap">
-  <div class="top">
-    <h1><b>Word</b> <i>Spies</i></h1>
-    <div class="code">Game code <strong id="codeOut">…</strong> <button id="shareBtn" type="button">Share QR</button> <button id="copyBtn" type="button">Copy code</button></div>
-  </div>
-</header>
+<main id="stage"><div class="wait">Loading…</div></main>
 
 <style>
-.status{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:10px}
-.team{border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-weight:800}
-.team.r{background:var(--red)}.team.b{background:var(--blue);justify-content:flex-end}
-.team span{font-family:"Archivo Black";font-size:30px;line-height:1}
-.team small{font-weight:600;font-size:14px;opacity:.9}
-.turn{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;border-radius:12px;background:var(--bg2);font-weight:800;font-size:15px;min-width:120px}
-.turn.r{box-shadow:inset 0 0 0 3px var(--red)}.turn.b{box-shadow:inset 0 0 0 3px var(--blue)}
-.spies{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600}
-.spies span{padding:4px 10px;border-radius:999px;background:var(--bg2);color:var(--mut)}
-.spies span.ok{color:#fff}
-.spies span.r.ok{background:var(--redd)}.spies span.b.ok{background:var(--blued)}
-.spies span.dup{background:#7a1d1f;color:#fff;box-shadow:inset 0 0 0 2px #ff9a9d}
-.cluebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px;margin-bottom:12px}
-.cluebar input{flex:1 1 160px;text-transform:uppercase}
-.cluebar select{width:76px}
-.clueShow{flex:1 1 auto;font-size:20px;font-weight:800;padding:0 8px}
-.clueShow em{font-style:normal;color:var(--mut);font-size:15px;font-weight:600;margin-left:8px}
+.fmhd{display:flex;justify-content:space-between;align-items:baseline;gap:2vmin;font-size:clamp(18px,4.6vmin,62px);font-weight:700}
+.fmhd span:first-child{color:var(--gold)}
+.fm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:2.4vmin;padding:2vmin;background:#020a22;border:.8vmin solid var(--gold);border-radius:2.5vmin}
+.fcol{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:1.3vmin}
+.fc{display:grid;min-height:0;container-type:size;grid-template-columns:minmax(0,1fr) auto;background:#0b2f86;border:.3vmin solid var(--line);border-radius:1vmin;overflow:hidden}
+.fc .t{align-self:center;padding:0 2vmin;font-weight:700;font-size:min(4.2vmin,58px,62cqh);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .p{display:grid;place-items:center;min-width:2.4em;background:#061a52;font:min(4.8vmin,64px,70cqh)/1 Anton,Impact,sans-serif;border-left:.3vmin solid var(--line)}
+.fc.lit{background:linear-gradient(#2f72ff,#0c3596)}
+.fmft{display:flex;justify-content:space-between;align-items:center;gap:2vmin}
+.timer{font:clamp(28px,10vmin,140px)/1 Anton,Impact,sans-serif;color:var(--gold);min-width:2ch}
+.timer.idle{opacity:.45}.timer.low{color:var(--red)}
+.timer small{font:600 clamp(13px,2.8vmin,38px) 'Barlow Condensed',sans-serif;color:var(--muted);margin-left:1.5vmin}
+.total{font-size:clamp(18px,4.6vmin,62px);font-weight:700;display:flex;align-items:center;gap:2vmin}
+.total b{font:clamp(28px,10vmin,140px)/1 Anton,Impact,sans-serif;background:#020a22;border:.6vmin solid var(--gold);border-radius:1.6vmin;padding:.4vmin 3vmin}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font:clamp(40px,16vmin,230px)/1 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 1vmin 0 #a35a00,0 0 8vmin #000;display:none;pointer-events:none;animation:pop .5s}
+.banner.show{display:block}
+#ov{position:fixed;inset:0;display:none;place-items:center;pointer-events:none;background:#0007;z-index:5}
+#ov.show{display:grid}
+#ov .xs{display:flex;gap:3vmin;animation:shake .45s}
+#ov .xs span{display:grid;place-items:center;width:var(--x);height:var(--x);font:calc(var(--x)*.92)/1 Anton,Impact,sans-serif;color:var(--red);-webkit-text-stroke:.8vmin #fff;text-shadow:0 0 5vmin #ff1a1a;background:#14000288;border:1.2vmin solid var(--red);border-radius:3vmin;box-shadow:0 0 6vmin #ff1a1a99,inset 0 0 4vmin #ff1a1a55;animation:pop .25s}
+#ov .xs.n1{--x:min(62vmin,60vw)}#ov .xs.n2{--x:min(48vmin,44vw)}#ov .xs.n3{--x:min(38vmin,30vw)}
+@keyframes shake{20%{transform:translateX(-2vmin)}40%{transform:translateX(2vmin)}60%{transform:translateX(-1vmin)}80%{transform:translateX(1vmin)}}
+#ov .bz{font:16vmin/1 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 1vmin 0 #a35a00;animation:pop .3s;text-align:center;padding:0 4vmin}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
 </style>
-<section class="wrap" aria-label="Game status">
-  <div class="status">
-    <div class="team r"><span id="redLeft">9</span><small>red left</small></div>
-    <div class="turn" id="turn" aria-live="polite">Red's turn</div>
-    <div class="team b"><small>blue left</small><span id="blueLeft">8</span></div>
-  </div>
-  <div class="spies" id="spyList" aria-live="polite"></div>
-  <form class="cluebar" id="clueForm">
-    <div class="clueShow" id="clueShow" hidden></div>
-    <input id="clueWord" placeholder="Spymaster's clue word" autocomplete="off" aria-label="Clue word">
-    <select id="clueNum" aria-label="Number of words"></select>
-    <button type="submit" id="clueBtn">Set clue</button>
-  </form>
-</section>
+<div id="ov"></div>
+<canvas id="fw" hidden></canvas>
 
 <style>
-.boardwrap{position:relative}
-.board{container-type:inline-size;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.2vw,12px);padding:clamp(8px,1.6vw,18px);border-radius:16px;background:#0e141e;box-shadow:inset 0 0 0 1px #ffffff14}
-.card{position:relative;aspect-ratio:8/5;border-radius:clamp(6px,1vw,10px);display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;
-  background:var(--paper);color:var(--pink);font-weight:800;text-transform:uppercase;font-size:clamp(12px,3.1cqw,26px);letter-spacing:.01em;line-height:1.1;
-  box-shadow:0 3px 0 #b9ab8a,inset 0 0 0 2px #fff6;transition:transform .12s,background .2s,color .2s;min-height:0;border:0;overflow:hidden}
-.card:hover:not(.up){transform:translateY(-2px)}
-.card::after{content:"";position:absolute;left:12%;right:12%;bottom:14%;height:1px;background:#00000022}
-.card.up::after{display:none}
-.card.up{cursor:default;box-shadow:none}
-.card.up.red{background:var(--red);color:#fff6}
-.card.up.blue{background:var(--blue);color:#fff6}
-.card.up.neu{background:var(--neu);color:#0005}
-.card.up.sin{background:var(--sin);color:#fff8}
-.card.up .tag{position:absolute;inset:auto 0 0 0;font-size:clamp(9px,1.8cqw,13px);letter-spacing:.04em;color:#fffc;padding-bottom:3px}
-.card.up.neu .tag{color:#0009}
-/* spymaster key */
-.spy .card:not(.up).red{background:linear-gradient(#fff3,#fff3),var(--red);color:#fff;box-shadow:0 3px 0 var(--redd)}
-.spy .card:not(.up).blue{background:linear-gradient(#fff3,#fff3),var(--blue);color:#fff;box-shadow:0 3px 0 var(--blued)}
-.spy .card:not(.up).neu{background:var(--paper);color:var(--pink)}
-.spy .card:not(.up).sin{background:var(--sin);color:#fff;box-shadow:0 3px 0 #000,inset 0 0 0 3px #e5484d}
-.spy .card.up{opacity:.38}
-.spy .card.up .tag{display:none}
-.spybanner{display:none;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#3a1416;color:#ffd7d8;font-weight:600;font-size:15px}
-.spy .spybanner{display:block}
-.over{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#0e141ee8;backdrop-filter:blur(6px)}
-.over[hidden]{display:none}
-.over h2{font-size:clamp(28px,5vw,44px)}
-.over p{margin:0;max-width:44ch;color:var(--mut)}
-.over .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.go{background:var(--ink);color:var(--bg)}
-#shareBox,.pop{position:fixed;inset:0;z-index:10;border-radius:0;overflow:auto;gap:12px;background:#0e141ef5}
-.pop{z-index:11}
-.big{font-family:"Archivo Black";font-size:clamp(44px,12vw,72px);letter-spacing:.12em;line-height:1;background:var(--bg2);padding:10px 22px;border-radius:14px}
-.err{color:#ff9a9d;font-weight:600;min-height:1em}
-.pop input{width:min(260px,80vw);text-align:center}
-.apf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-.apf input{width:150px}
-.aplist{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:min(420px,90vw)}
-.aplist li{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:10px;padding:4px 4px 4px 12px;text-align:left}
-.aplist li span{flex:1}
-.aplist i{width:12px;height:12px;border-radius:50%;flex:none}
-.seg button.bl[aria-pressed=true]{background:var(--blue)}
-#shareBox{justify-content:safe center;background:var(--bg);backdrop-filter:none}
-.brief{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;width:min(1400px,100%);text-align:left}
-@media(max-width:820px){.brief{grid-template-columns:minmax(0,1fr)}}
-.rules h2{font-size:clamp(32px,4.4vw,60px);margin-bottom:10px}
-.rules p,.rules li{color:#dfe4ee;max-width:none}
-.goal{font-size:clamp(17px,1.7vw,24px)}
-.goal strong{color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.c{padding:5px 12px;border-radius:8px;font-weight:800;font-size:clamp(14px,1.2vw,18px)}
-.c.r{background:var(--red)}.c.b{background:var(--blue)}.c.n{background:var(--neu);color:#222}.c.a{background:var(--sin);box-shadow:inset 0 0 0 2px var(--red)}
-.rl{margin:0 0 12px;padding-left:1.3em;display:grid;gap:8px;font-size:clamp(16px,1.55vw,22px);line-height:1.4}
-.rl em{font-style:normal;color:#fff;font-weight:700}
-.sm{font-size:clamp(14px,1.25vw,18px);border-left:3px solid var(--red);padding-left:12px}
-.join2{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.join2 p{margin:0;color:var(--mut)}
-.qr{background:#fff;padding:12px;border-radius:12px;width:min(300px,70vw,42vh);flex:none}
-.qr svg{display:block;width:100%;height:auto}
-.lnk{font-size:13px;overflow-wrap:anywhere}
-body.tv .how,body.tv footer,body.tv .join,body.tv .lnk,body.tv #copyLink,body.tv #copyBtn{display:none}
-body.tv .wrap{max-width:min(1800px,calc((100vh - 390px)*1.6))}
-body.tv header{padding:10px 0 6px}
-body.tv .qr{width:min(420px,80vw,46vh)}
-body.tv #shareNote{font-size:18px;max-width:40ch}
-body.tv .controls{margin-bottom:16px}
-#tvBtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg{display:flex;gap:4px;background:#ffffff14;padding:4px;border-radius:12px}
-.seg button{background:transparent;box-shadow:none}
-.seg button[aria-pressed=true]{background:var(--red);color:#fff}
-#forPlay[aria-pressed=true]{background:var(--blue)}
+#dock{background:#020a22;border-top:3px solid var(--gold);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;max-height:46vh;overflow:auto}
+#dock.hidden{display:none}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{color:var(--muted);font-size:15px;font-weight:600}
+.armed{color:var(--gold);font-weight:700;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.sc{width:80px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#061a52;padding:4px 8px;font-size:16px}
+.fmrows{flex-basis:100%;display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 80px auto;gap:6px;align-items:center}
+.players{flex-basis:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.players{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcol{background:#0a1f5c;border-radius:10px;padding:8px;display:grid;gap:6px;align-content:start}
+.pcol h4{margin:0;font-size:17px;display:flex;justify-content:space-between;color:var(--gold)}.pcol h4 span{color:var(--muted)}
+.pcol p{margin:0}
+.pc{display:flex;gap:4px;align-items:center;background:#061a52;border-radius:8px;padding:4px 6px}
+.pc .pn2{flex:1;display:grid;line-height:1.1}.pc small{color:var(--muted);font-size:12px}.pc.off b{opacity:.5}
+.pc .ib{min-width:34px;min-height:34px;font-size:14px;padding:0 6px}
+.card{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);gap:6px}
+.ab{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-size:18px}
+.ab .A{font-size:20px}.ab span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .fq{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr input,.fr select{min-height:42px;border-radius:8px;border:1px solid var(--line);background:#061a52;padding:4px 8px;font-size:16px}
+@media(max-width:760px){.fr{grid-template-columns:1fr 1fr}.fr .fq{grid-column:1/-1}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#061a52;font-weight:700;padding:10px 18px;border-radius:10px;z-index:20;display:none;max-width:90vw;text-align:center}
 </style>
-<section class="wrap" aria-label="Board">
-  <div id="root">
-    <div class="spybanner" id="spyBanner">Spymaster key is showing.</div>
-    <div class="boardwrap">
-      <div class="board" id="board" role="grid"></div>
-      <div class="over pop" id="spyGate" hidden>
-        <h2>Ask the host for the key</h2>
-        <div class="seg" role="group" aria-label="Your team">
-          <button type="button" id="reqRed" aria-pressed="true">Red</button>
-          <button type="button" id="reqBlue" class="bl" aria-pressed="false">Blue</button>
-        </div>
-        <input id="reqName" placeholder="Your name" autocomplete="off" aria-label="Your name">
-        <p>Tell the host your name, your team and this number:</p>
-        <div class="big" id="reqNum">0000</div>
-        <form class="row" id="unlockForm">
-          <input id="unlockIn" inputmode="numeric" maxlength="4" placeholder="Unlock code" aria-label="Unlock code from host" autocomplete="off">
-          <button class="go" type="submit">Unlock key</button>
-        </form>
-        <p class="err" id="unlockErr" aria-live="polite"></p>
-        <button id="spyNo" type="button">Cancel</button>
-      </div>
-      <div class="over pop" id="approveBox" hidden>
-        <h2>Approve a spymaster</h2>
-        <p>Ask them for their team and the 4-digit number on their phone (or have them show you). Only someone you approve can see the key.</p>
-        <form class="apf" id="approveForm">
-          <div class="seg" role="group" aria-label="Their team">
-            <button type="button" id="apRed" aria-pressed="true">Red</button>
-            <button type="button" id="apBlue" class="bl" aria-pressed="false">Blue</button>
-          </div>
-          <input id="apNum" inputmode="numeric" maxlength="4" placeholder="Their number" aria-label="Their 4-digit number" autocomplete="off">
-          <input id="apName" placeholder="Their name" aria-label="Their name" autocomplete="off">
-          <button class="go" type="submit" id="apGo">Get unlock code</button>
-        </form>
-        <p class="err" id="apWarn" aria-live="polite"></p>
-        <div class="big" id="apCode" hidden></div>
-        <p id="apSay"></p>
-        <ul class="aplist" id="apList"></ul>
-        <button class="go" id="apClose" type="button">Done</button>
-      </div>
-      <div class="over" id="shareBox" hidden>
-        <div class="brief">
-          <div class="rules">
-            <h2>How to play</h2>
-            <p class="goal">Two teams race to find all their secret cards. <strong id="firstLine">Red goes first with 9 cards; Blue has 8.</strong></p>
-            <div class="chips">
-              <span class="c r">Red's cards</span><span class="c b">Blue's cards</span><span class="c n">7 bystanders</span><span class="c a">1 assassin</span>
-            </div>
-            <ol class="rl">
-              <li><b>Spymaster gives a clue:</b> one word + a number. <em>"Ocean, 2"</em> means two of our cards go with ocean.</li>
-              <li><b>Team talks it over</b> and points at a card. The host taps it.</li>
-              <li><b>Your color?</b> Keep guessing, up to the number <b>+1</b>. Stop anytime with End turn.</li>
-              <li><b>Tan bystander</b> or the <b>other team's card</b>: your turn is over.</li>
-              <li><b>The assassin:</b> your team loses on the spot.</li>
-            </ol>
-            <p class="sm"><b>Spymasters:</b> one-word clues only, never a word on the board, no spelling hints, and no faces or pointing while your team guesses.</p>
-          </div>
-          <div class="join2">
-            <div class="seg" role="group" aria-label="Who is scanning">
-              <button type="button" id="forSpy" aria-pressed="true">Spymasters</button>
-              <button type="button" id="forPlay" aria-pressed="false">Players</button>
-            </div>
-            <div class="qr" id="qr" aria-label="QR code for this game"></div>
-            <p id="shareNote"></p>
-            <p class="lnk" id="shareLink"></p>
-            <div class="row"><button id="shareApprove" type="button">Approve a spymaster</button><button class="go" id="shareClose" type="button">Start playing</button><button id="copyLink" type="button">Copy link</button></div>
-          </div>
-        </div>
-      </div>
-      <div class="over" id="winBox" hidden>
-        <h2 id="winTitle">Red wins!</h2>
-        <p id="winWhy"></p>
-        <div class="row"><button class="go" id="winNew" type="button">New game</button><button id="winSee" type="button">See the board</button></div>
-      </div>
+<footer id="dock"></footer>
+<div id="toast"></div>
+
+<style>
+#setup{position:fixed;inset:0;z-index:10;overflow:auto;background:#04102e;padding:16px 20px 40px}
+#setup[hidden]{display:none}
+.sw{max-width:1400px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.sw h2{margin:0;font:40px/1.05 Anton,Impact,sans-serif;color:var(--gold);font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row label,.fl{display:grid;gap:4px;font-weight:600;color:var(--muted);flex:1 1 120px}
+.row input,.row select,.tools input,.tools select,.fl input,.fl textarea,.ar input,#iText{min-height:44px;border-radius:8px;border:1px solid var(--line);background:#061a52;padding:6px 10px;font-size:17px;width:100%}
+.row input.key{cursor:pointer;text-align:center;font-weight:700;color:var(--gold)}
+.tog{display:flex;gap:10px;align-items:flex-start;background:#0a1f5c;border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer}.tog input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--gold)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.pane{background:#0a1f5c;border-radius:12px;padding:14px;display:grid;gap:10px}
+.pane h3,.box h3{margin:0;font:28px/1.1 Anton,Impact,sans-serif;font-weight:400;color:var(--gold)}
+.pane h4{margin:6px 0 0;font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.pane h4 span{color:var(--muted);font-weight:600}
+.picks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.picks li{display:flex;gap:6px;align-items:center;background:#061a52;border-radius:8px;padding:6px 8px}
+.picks .pn{font-family:Anton,Impact,sans-serif;color:var(--gold);min-width:1.8em;text-align:center}
+.picks .pq{flex:1;font-size:16px;line-height:1.2}
+.picks select{min-height:38px;border-radius:6px;border:1px solid var(--line);background:#020a22;font-size:15px;padding:0 4px}
+.ib{min-width:38px;min-height:38px;border-radius:6px;border:1px solid var(--line);background:#0b2f86;cursor:pointer;font-size:16px;flex:none}
+.ib:hover{background:#1550c8}.ib.x{background:#4a0b10;border-color:#a3141b}
+.none{color:var(--muted);font-size:15px;padding:10px;border:1px dashed #ffffff30;border-radius:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools input{flex:1 1 220px;width:auto}.tools select{width:auto}
+.lib{display:grid;gap:6px;max-height:68vh;overflow:auto;padding-right:4px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#061a52;border-radius:8px;padding:8px 10px}
+.iq b{display:block;font-size:17px;line-height:1.2}
+.iq small{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iq em{display:inline-block;font-style:normal;font-size:13px;font-weight:700;background:var(--gold);color:#061a52;border-radius:5px;padding:0 6px;margin:3px 4px 0 0}
+.ibs{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.b.sm{min-height:40px;padding:4px 10px;font-size:15px}
+.b:disabled{opacity:.3;cursor:default}
+@media(max-width:560px){.it{grid-template-columns:1fr}.ibs{justify-content:start}}
+.dlg{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:15;padding:16px}
+.dlg[hidden]{display:none}
+.box{background:#0a1f5c;border:2px solid var(--gold);border-radius:14px;padding:18px;width:min(660px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px}
+.box p{margin:0}.box code{background:#020a22;padding:1px 5px;border-radius:4px;font-size:14px}
+.ah,.ar{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px;gap:6px;align-items:center}
+.ah{color:var(--muted);font-size:14px;font-weight:600}
+#eA{display:grid;gap:6px}
+.keys{background:#0a1f5c;border-radius:10px;padding:10px 14px}
+.keys summary{cursor:pointer;font-weight:700;color:var(--gold);font-size:18px}
+.keys table{border-collapse:collapse;width:100%;font-size:16px;margin-top:8px}.keys td{padding:3px 8px;border-bottom:1px solid #ffffff14}.keys td:first-child{white-space:nowrap;font-weight:700;color:var(--gold);width:9em}
+</style>
+<section id="setup" hidden>
+ <div class="sw">
+  <div class="top"><h2>Game setup</h2>
+   <div class="grp"><button class="b gold" id="bNew">Start new game</button><button class="b" id="bKeep">Back to game</button></div></div>
+  <div class="row">
+   <label>Game title<input id="gTitle"></label>
+   <label>Left team<input id="gT0"></label>
+   <label>Right team<input id="gT1"></label>
+   <label>Left buzzer key<input id="gK0" class="key" readonly title="Click, then press a key"></label>
+   <label>Right buzzer key<input id="gK1" class="key" readonly title="Click, then press a key"></label>
+   <label>Points to win<input id="gWin" type="number" min="0" title="First team to this score wins. 0 = play every round"></label>
+   <label>Fast Money goal<input id="gTarget" type="number" min="1"></label>
+   <label>Player 1 seconds<input id="gF0" type="number" min="1"></label>
+   <label>Player 2 seconds<input id="gF1" type="number" min="1"></label>
+  </div>
+  <label class="tog"><input type="checkbox" id="gShow"> Play like the TV show: rounds go Single, Single, Double, Triple. If nobody reaches the points to win after round 4, round 5 is sudden death (triple points, only the top answer on the board, first to say it wins).</label>
+  <div class="cols2">
+   <section class="pane" id="gamePane">
+    <h3>This game</h3>
+    <div class="row"><label>Load a ready-made game<select id="preset"></select></label><button class="b" id="bPreset">Load</button><button class="b" id="bClear">Clear all</button></div>
+    <h4>Main rounds <span id="rCount"></span></h4>
+    <ol class="picks" id="gR"></ol>
+    <h4>Fast Money <span id="fCount"></span></h4>
+    <ol class="picks" id="gF"></ol>
+   </section>
+   <section class="pane">
+    <h3>Question library <span class="lbl" id="libCount"></span></h3>
+    <div class="tools">
+     <input id="lSearch" type="search" placeholder="Search questions or answers" aria-label="Search library">
+     <select id="lTag" aria-label="Filter by group"></select>
+     <button class="b gold" id="bAdd">+ New question</button>
+     <button class="b" id="bImport">Paste a list</button>
     </div>
+    <div class="lib" id="lib"></div>
+   </section>
   </div>
+  <details class="keys"><summary>Host keyboard shortcuts</summary>
+   <table>
+    <tr><td>B</td><td>Arm face-off buzzers (players press Left Ctrl / Right Ctrl, or the BUZZ button on their phone)</td></tr>
+    <tr><td>1 – 8</td><td>Flip an answer (again to hide)</td></tr>
+    <tr><td>X / U / Z</td><td>Strike / undo strike / face-off or steal miss (one X, no strike)</td></tr>
+    <tr><td>← / →</td><td>Give the pot to left / right team</td></tr>
+    <tr><td>R / A</td><td>Reveal the rest one at a time, no points (again to stop) / hide all answers</td></tr>
+    <tr><td>N / P</td><td>Next / previous round</td></tr>
+    <tr><td>Q</td><td>Show or hide the question</td></tr>
+    <tr><td>T · 1 – 5 · D</td><td>Fast Money: timer · reveal row · duplicate buzz</td></tr>
+    <tr><td>H · F · K</td><td>Hide controls · fullscreen · answers on host controls</td></tr>
+   </table>
+  </details>
+ </div>
+ <div class="dlg" id="dlg" hidden><div class="box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 </section>
 
-<style>
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px auto 6px}
-.controls .end{background:var(--ink);color:var(--bg)}
-.controls .sp{margin-left:auto}
-.controls .sp.on{background:var(--red);box-shadow:none}
-.join{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px auto 0;color:var(--mut);font-size:15px}
-.join input{width:180px}
-</style>
-<section class="wrap">
-  <div class="controls">
-    <button class="end" id="endBtn" type="button">End turn</button>
-    <button id="undoBtn" type="button">Undo</button>
-    <button id="newBtn" type="button">New game</button>
-    <button id="tvBtn" type="button" aria-pressed="false">TV mode</button>
-    <button id="approveBtn" type="button">Approve spymaster</button>
-    <button class="sp" id="spyBtn" type="button" aria-pressed="false">Spymaster key</button>
-  </div>
-  <form class="join" id="joinForm">
-    <label for="joinIn">Join a game by code</label>
-    <input id="joinIn" placeholder="e.g. otter-417" autocomplete="off" autocapitalize="off">
-    <button type="submit">Join</button>
-  </form>
-</section>
-
-<style>
-.how{margin-top:34px;background:var(--bg2);padding:34px 0 40px}
-.how h2{font-size:clamp(26px,4vw,34px);margin-bottom:18px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
-.steps b.n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:"Archivo Black";background:var(--blue)}
-.steps li:nth-child(odd) b.n{background:var(--red)}
-.how h3{margin:0 0 10px;font-size:19px}
-.how p,.how li{color:#d5dbe6}
-.key{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.key span{padding:4px 10px;border-radius:8px;font-weight:700;font-size:14px}
-footer{padding:18px 0 30px;color:var(--mut);font-size:13px}
-</style>
-<section class="how">
-  <div class="wrap grid2">
-    <div>
-      <h2>Setting up in the living room</h2>
-      <ol class="steps">
-        <li><b class="n">1</b><div>Split into <strong>Red</strong> and <strong>Blue</strong>. Each team picks one spymaster. Seat the spymasters where teammates can't see their phones.</div></li>
-        <li><b class="n">2</b><div>Put this page on the TV from a laptop, tap <strong>TV mode</strong>, then <strong>New game</strong>. A big <strong>Scan to join</strong> screen opens.</div></li>
-        <li><b class="n">3</b><div>Each spymaster scans the <strong>Spymasters</strong> QR code from their seat. Their phone shows a 4-digit number.</div></li>
-        <li><b class="n">4</b><div>The host taps <strong>Approve a spymaster</strong>, enters the team and number, and gives back the unlock code. It only works on that one phone, so it's fine if the room hears it. The top of the board shows who's approved. If a team ends up with two, someone extra scanned.</div></li>
-        <li><b class="n">5</b><div>Tap <strong>Start playing</strong>. Spymasters say clues out loud, whoever's at the laptop types them in and taps the cards the team picks.</div></li>
-      </ol>
-    </div>
-    <div>
-      <h2>Rules</h2>
-      <div class="key">
-        <span style="background:var(--red)">Red agents</span><span style="background:var(--blue)">Blue agents</span><span style="background:var(--neu);color:#222">Bystanders</span><span style="background:var(--sin);box-shadow:inset 0 0 0 2px var(--red)">Assassin</span>
-      </div>
-      <ul>
-        <li>The team that starts (shown at the top) has 9 words; the other has 8.</li>
-        <li>A clue is <strong>one word plus a number</strong>: how many cards it points to. No words that appear on the board, no spelling or letter hints.</li>
-        <li>The team may guess up to the number <strong>plus one</strong>. A wrong guess ends the turn right away.</li>
-        <li>Tap a bystander and your turn ends. Tap the other team's word and you've helped them.</li>
-        <li>Find all your words first to win. Tap the <strong>assassin</strong> and your team loses on the spot.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-<footer class="wrap">An original word-clue game for family nights. Your progress is saved in this browser for each game code.</footer>
-
-<script>/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */
-var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
-</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 {
-const WORDS="apple anchor angel ant arrow attic badge bakery ball banana band bank bark bat battery beach bear bed bee bell belt bench berry bike bill bird blanket block boat bolt bone book boot bottle bow box brain bread bridge brush bubble bucket bug bulb bus butter button cabin cake camel camera camp candle candy cannon canoe cap capital car card carpet carrot castle cat cave chain chair chalk charge check cheese chef cherry chess chest chick chip circle circus claw cliff clock cloud club coach coat code coin comet cone cook copper coral corn cotton court cow crab crane crown cruise crystal cup dance date deck desert diamond dice dinosaur dog doll dolphin door dragon dream dress drill drum duck eagle egg engine eye fair fan farm feather fence field fig file fire fish flag flute fly foot forest fork fox frog game garden gas ghost giant glass glove goat gold grape grass guitar hammer hand harbor hat hawk heart helmet hero hole honey hook horn horse hotel house ice igloo ink iron island jack jam jar jet jungle kangaroo key king kite knife knight ladder lamp laser lead leaf lemon light line lion lock log magic mail map maple march mask match maze medal mine mint mirror model money monkey moon mouse mouth mud nail net night ninja note nurse nut ocean octopus oil orange organ owl paint palm pan panda paper park party pass pea peach pearl pen penguin piano pie pig pilot pin pine pipe pirate pit pizza plane plate play plot pocket point pole pool popcorn port post pumpkin puzzle queen rabbit racket radio rain ring robot rock rocket roll roof root rope rose ruler sail salt sand saturn scale school score screen seal shadow shark sheep shell ship shoe shop sink skate sled slip snake snow sock soup space spider spike spoon spring spy square stamp star station steam stick storm straw sun swing table tail tank taxi tea teacher tent thief tie tiger time toast tooth torch tower track train tree triangle truck trunk tube turkey turtle umbrella unicorn van violin volcano wall watch water wave web whale wheel wind window witch wolf worm yard yoyo zebra zoo".split(" ");
-const CODEWORDS="otter maple comet pickle falcon walrus cactus pepper rocket banjo tulip noodle parrot hazel cobalt ember".split(" ");
-const NAMES={red:"Red",blue:"Blue"};
-const $=id=>document.getElementById(id);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QS=new URLSearchParams(location.search),JOIN=QS.get('join');
+const BOARD=location.hash==='#board',PHONE=!!JOIN&&!BOARD,HOST=!BOARD&&!PHONE;
+const store={get(k){try{return JSON.parse(localStorage.getItem('feud.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('feud.'+k,JSON.stringify(v))}catch(e){}}};
 
-function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
-function rng(seed){let a=hash(seed)();return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function clean(c){return String(c||"").toLowerCase().trim().replace(/[^a-z0-9-]/g,"").slice(0,30)}
-function newCode(){return CODEWORDS[Math.floor(Math.random()*CODEWORDS.length)]+"-"+(100+Math.floor(Math.random()*900))}
+const SAMPLE="// 13 ready-made games (3 rounds + 5 Fast Money each), then a bonus bank.\n// GAME: starts a new game label. ROUND: is a main round (add x2 or x3 for bonus points). FAST: is a Fast Money question.\nGAME: Game 1\nROUND: Name a reason you might get rid of an old family heirloom\nBroken | 29\nUgly | 22\nDivorce | 18\nSell/need money | 12\nToo much stuff | 10\nFamily feud | 5\nMoving | 2\n\nROUND: Where do kids nowadays spend most of their time?\nRoom/bed | 28\nSchool | 22\nInternet | 16\nMall | 12\nFriend's house | 10\nPark | 4\nWork | 4\n\nROUND: Tell me something many people do just once a week\nChurch | 35\nGroceries/shopping | 24\nLaundry | 12\nClean the house | 6\nSleep in | 6\nEat out | 4\n\nFAST: Name a reason a person might wake up at 2:00 in the morning\nBathroom | 24\nBaby/child | 19\nBad dream | 16\nHeard a noise | 13\nHot/cold | 12\nHungry/thirsty | 6\nWork | 4\nItchy | 2\nIn the mood | 2\n\nFAST: Name something you might eat with a hamburger\nFrench fries | 60\nSoup | 12\nSalad | 9\nOnion rings | 5\nTater tots | 5\nPickles | 3\n\nFAST: Name something you haven't done since high school gym class\nRun a mile | 25\nDodgeball | 23\nPush-ups | 21\nSit-ups/crunches | 9\nLift weights | 8\nSwim laps | 5\nChange in a locker room | 3\nTennis | 2\nExercise | 2\n\nFAST: We asked 100 Americans: How much do you tip for good service?\n20% | 39\n15% | 22\n25% | 18\n18% | 8\n$20 | 7\n10% | 2\n\nFAST: Who was the most popular character on the sitcom Friends?\nRachel | 19\nJoey | 17\nRoss | 16\nChandler | 16\nMonica | 14\nPhoebe | 10\nGunther | 3\n\nGAME: Game 2\nROUND: Tell me something you can buy that costs a dollar or less\nFruit | 29\nFast food | 23\nSoft drink | 17\nNewspaper | 10\nStamp | 6\nGum | 4\n\nROUND: Name a country that speaks Spanish\nSpain | 38\nMexico | 24\nUnited States | 10\nCuba | 10\nArgentina | 4\nCosta Rica | 3\nChile | 3\nColombia | 3\n\nROUND: Name a liquid in your kitchen that you hope no one ever accidentally drinks\nSoap | 46\nVinegar | 30\nCooking oil | 16\nSoy sauce | 4\nBacon grease | 2\n\nFAST: Name something that breaks down\nCar | 44\nBody | 22\nComputer | 17\nCommunication | 7\nForeign relations | 2\nTV | 2\n\nFAST: Name a famous wizard\nHarry Potter | 37\nMerlin | 26\nGandalf | 11\nDr. Strange | 9\nThe Wizard of Oz | 8\nVoldemort | 3\nNewt Scamander | 2\n\nFAST: We asked 100 men: If you were dating a woman, how much weight could she gain between dates without you noticing?\n5 pounds | 35\n10 pounds | 24\n1 pound | 20\n2 pounds | 12\n15 pounds | 3\n20 pounds | 2\n\nFAST: How many pairs of socks does a fast food worker wear in one week?\n7 pairs | 25\n10 pairs | 23\n14 pairs | 20\n15 pairs | 9\n2 pairs | 7\n20 pairs | 5\n5 pairs | 3\n\nFAST: Name another word for \"book\"\nNovel | 55\nStory | 16\nPaperback | 10\nPamphlet | 4\nTome | 4\nVolume | 3\nPublication | 3\n\nGAME: Game 3\nROUND: What is the most stressful thing in the life of a 25-year-old woman?\nLove life | 28\nJob | 26\nFinances/debt | 17\nFamily/kids | 13\nSchool | 4\nFriends | 3\nClothes | 2\nRoommate | 2\n\nROUND: Name a specific piece of furniture that might be handmade\nTable | 41\nChair | 31\nShelf/bookshelf | 12\nDresser | 5\nBed | 2\nCabinet | 2\nBench | 2\n\nROUND: Tell me whose name a young man might have tattooed on himself\nMom | 33\nWife/girlfriend | 25\nChild | 14\nGod | 10\nFather | 6\nGrandparent | 5\nPet | 2\n\nFAST: Name a character from Game of Thrones\nJon Snow | 26\nDaenerys Targaryen | 23\nArya Stark | 22\nTyrion Lannister | 15\nCersei Lannister | 7\nJaime Lannister | 2\nSansa Stark | 2\nNed Stark | 2\n\nFAST: How long is an \"unbearable\" commute?\n1 hour | 41\n30 minutes | 26\n45 minutes | 15\n20 minutes | 6\n2 hours | 5\n1.5 hours | 2\n\nFAST: Name something you always have to keep plugged in\nTV | 33\nPhone | 25\nComputer | 24\nLamp | 11\nHeadphones | 2\nComputer mouse | 2\n\nFAST: Name a Harry Potter character\nHarry Potter | 52\nHermione | 16\nRon | 14\nFred/George | 5\nNewt Scamander | 5\nDumbledore | 3\nSnape | 2\nHagrid | 2\n\nFAST: Name a sport some mothers hope their child never plays\nHockey | 36\nFootball | 34\nBaseball | 13\nSoccer | 7\nRugby | 5\nBasketball | 3\n\nGAME: Game 4\nROUND: Name a fruit you might eat in the morning\nBanana | 25\nGrapefruit | 22\nStrawberry | 19\nApple | 15\nOrange | 12\nMelon | 3\nPeach | 2\n\nROUND: Name a reason you might be late for work\nTraffic | 38\nWoke up/left late | 26\nCar trouble/accident | 11\nBus/train delay | 10\nDropping off kids | 4\nSick/medical emergency | 4\nWeather | 3\nHungover | 2\n\nROUND: What is the first thing most people do in the morning?\nBathroom | 24\nShower | 19\nBreakfast | 18\nOpen eyes | 15\nTurn off alarm/snooze | 12\nBrush teeth | 7\nGet dressed | 2\n\nFAST: Name a U.S. President who might have been described during their time in office as a \"young\" president\nKennedy | 41\nObama | 28\nClinton | 21\nLincoln | 4\nT. Roosevelt | 2\n\nFAST: Name a beverage some people drink exclusively with breakfast\nCoffee | 31\nOrange juice | 30\nMilk | 16\nGrapefruit juice | 6\nWater | 4\nChampagne | 2\n\nFAST: Tell me a type of gun that doesn't shoot bullets\nNail gun | 23\nStun gun | 21\nWater gun | 18\nBB gun | 14\nBiceps/muscles | 8\nPaintball gun | 2\nSon of a gun | 2\n\nFAST: Name a place you might not get cell phone reception\nWilderness/mountains | 26\nBasement | 24\nTunnel | 16\nBoat/ocean | 14\nWork/office building | 13\nSchool | 3\nCourt | 2\n\nFAST: After you take a selfie, who might you send it to?\nSpouse/partner | 22\nParent | 20\nAunt/grandparent | 16\nFriend | 15\nFacebook/social media | 8\nGovernment | 5\nStranger | 2\n\nGAME: Game 5\nROUND: Name a plant people might grow themselves\nTomatoes | 33\nFlowers/roses | 31\nApples | 14\nZucchini | 7\nPlums | 4\nGrass/pot | 3\n\nROUND: Name something you might put in your bed before you go to sleep to keep you warm at night\nBlanket/electric blanket | 33\nOther person | 26\nPajamas | 14\nHeater | 10\nSocks/scarf | 7\nDog/cat | 6\nHot water bottle | 2\n\nROUND: Name a type of vehicle you really wouldn't want to hit while driving\nPolice car | 44\nFiretruck | 16\nAmbulance | 15\nTrain | 10\nHearse | 6\nHummer | 2\nLimo | 2\n\nFAST: Name a part of your body that you might say has an \"ache\"\nHead | 34\nStomach | 33\nBack | 11\nTooth | 7\nMuscle | 6\nKnee | 3\nEar | 2\n\nFAST: At your job, out of the 60 minutes in each hour, how many do you spend doing actual work?\n45 minutes | 30\n30 minutes | 23\n50 minutes | 16\n60 minutes | 12\n0 minutes | 6\n15 minutes | 5\n10 minutes | 4\n\nFAST: Name someone you might ask for directions\nFriend | 20\nSiri/app | 19\nGas station employee | 16\nStore owner | 14\nStranger/pedestrian | 10\nPriest | 9\nNeighbor | 3\nParent | 2\n\nFAST: How old would you like your first child to be before their first date?\n15 years old | 28\n18 years old | 27\n16 years old | 25\n14 years old | 10\n17 years old | 7\n21 years old | 4\n13 years old | 3\n\nFAST: Name a reason a person might be running\nExercise | 36\nCatch bus or train | 26\nCatch other person | 13\nGet somewhere | 9\nSport/game | 6\nEscape/being chased | 5\nBroke the law | 3\n\nGAME: Game 6\nROUND: Besides a pillow, name something you might rest your head on to go to sleep\nBed | 26\nBlanket | 22\nOther person | 22\nYour arm | 20\nStuffed animal/teddy bear | 4\n\nROUND: Name an older actor who is in a lot of movies\nTom Cruise | 19\nDwayne \"The Rock\" Johnson | 17\nTom Hanks | 15\nJohn Wayne | 13\nClint Eastwood | 13\nHarrison Ford | 7\n\nROUND: Name a place where people have to use coins\nVending machine | 29\nLaundromat | 22\nBus/subway | 21\nParking meter | 20\nPay phone | 3\nBank | 2\n\nFAST: Other than wood, name a material that might be used when building a house\nBrick | 33\nGlass | 20\nNails | 20\nConcrete | 17\nSteel | 8\nPlastic | 4\nInsulation | 3\nVinyl | 2\n\nFAST: Name something you never leave home without\nCell phone | 46\nPurse | 30\nWallet | 10\nKeys | 5\nMoney | 2\nKids | 2\nCar | 2\n\nFAST: Name a metal that old coins might be made out of\nSilver | 29\nGold | 25\nCopper | 20\nBronze | 18\nZinc | 4\nSteel | 2\n\nFAST: Name a country with a name that starts with the letter A\nAustralia | 26\nAfghanistan | 21\nAmerica | 18\nAlbania | 13\nAlgeria | 6\nArgentina | 4\nArmenia | 2\n\nFAST: Name something that comes out of clouds\nRain | 49\nSnow | 21\nThunder | 8\nLightning | 5\nBirds | 4\nPlanes | 3\nBlimps | 2\nDrones | 2\nSuperman | 2\n\nGAME: Game 7\nROUND: Name a profession through which an ugly person might become famous\nAthletics | 36\nRadio | 34\nPolitics | 9\nActing | 8\nWriting | 5\nAcademics | 2\nInternet/explicit content | 2\n\nROUND: Name something you eat that might roll away if you dropped it on the floor\nMeatball | 28\nPeas | 21\nGrape | 16\nOrange | 13\nApple | 8\nCandy/gumball | 5\nEgg | 2\n\nROUND: Name something that comes in a glass bottle\nMilk | 28\nBeer | 26\nSoda | 21\nKetchup/condiments | 15\nShip | 4\n\nFAST: Name a country with a lot of land\nRussia | 31\nChina | 17\nCanada | 17\nUSA | 16\nGreenland | 5\nMexico | 4\nAustralia | 4\nIndia | 2\n\nFAST: How long does a typical New Year's resolution last?\n1 month | 41\n1 week | 30\n10 days | 10\n1 year | 5\n3 months | 3\n2 months | 3\n20 days/3 weeks | 2\nForever | 2\n\nFAST: Name something you'd hate to find swimming around in your bathtub\nRat/mouse | 37\nSnake | 22\nCockroach | 21\nSpider | 7\nLizard | 3\nDog | 3\nAlligator | 2\nFish | 2\n\nFAST: About how many pages is the longest book you've ever read?\n250 pages | 17\n1,000 pages | 16\n100 pages | 16\n500 pages | 15\n2,000 pages | 15\n300 pages | 10\n200 pages | 4\n10 pages | 2\n50 pages | 2\n\nFAST: If you asked a person from Texas, what might they say is their favorite genre of music?\nCountry | 51\nRock | 20\nMexican/Tex-Mex | 8\nRap | 7\nPop | 5\nGospel | 4\nPatriotic/national anthem | 2\n\nGAME: Game 8\nROUND: What might a married man rather admit to his buddies than to his wife?\nDoesn't like wife's friends | 27\nShe's a bad cook | 26\nDoesn't like in-laws | 22\nDirty pictures/magazines | 10\nIn debt | 5\nChecked out another woman | 4\nQuit job | 4\nKid is ugly | 3\n\nROUND: Name a chore that people put off because they have work the next day\nTake out trash | 35\nDishes | 30\nVacuum | 18\nLaundry | 6\nClean bathroom | 4\nDust | 3\n\nROUND: Name a superhero member of the Justice League\nBatman | 31\nSuperman | 29\nWonder Woman | 28\nAquaman | 5\nThe Flash | 4\nCyborg | 2\n\nFAST: Tell me something for which Kentucky is famous\nDerby | 40\nFried chicken | 22\nWildcats/college sports | 12\nBourbon | 10\nMoonshine | 4\nCoal | 4\nBluegrass | 2\n\nFAST: Name something appealing about working from home\nNo clothes/dress code | 28\nFlexible hours | 26\nGreat commute | 17\nSee family | 10\nAvoid coworkers | 4\nSave money | 3\nAvoid boss | 3\nBathroom anytime | 2\nNo babysitter | 2\n\nFAST: Name someone you would call after getting engaged\nParent | 33\nBest friend | 29\nSibling | 20\nGrandparent | 6\nAunt/uncle | 3\nPriest | 3\nLawyer | 2\n\nFAST: Name a country with a lot of ice\nIceland | 45\nRussia | 22\nCanada | 10\nGreenland | 9\nNorway | 5\nAntarctica | 4\nAlaska | 2\n\nFAST: Name a color of underwear a person might save for a special occasion\nRed | 31\nBlack | 14\nWhite | 14\nPink | 13\nGreen | 10\nYellow | 2\n\nGAME: Game 9\nROUND: Name a behavior a dog would get away with that a person wouldn't get away with\nPublic pooping | 33\nScratching | 23\nHumping | 18\nLicking strangers | 14\nHead out of car window | 2\n\nROUND: Other than jewelry, what is the most expensive single item in your home?\nTV | 45\nFurniture | 21\nAppliance | 10\nComputer | 4\nCollectibles | 4\nMoney | 4\nClothes | 4\nCar | 3\n\nROUND: Name something you might buy at a gas station\nGas | 44\nGum/candy | 16\nSoda/water | 15\nCoffee | 10\nChips | 4\nLottery ticket | 3\nMeal/breakfast | 2\nCar wash | 2\n\nFAST: Name something you have to do that would give you a reason to set an alarm to wake up\nWork | 27\nSchool | 25\nExercise | 14\nCatch bus/train | 13\nFlight | 9\nDrop off kids | 4\n\nFAST: Name a downside of biking to work\nTakes longer | 28\nTired | 25\nStinky at work | 17\nMore dangerous/accidents | 10\nHarder to carry things | 6\nLook silly | 5\nWorry about bike | 3\n\nFAST: Name something in your wallet\nCredit card | 31\nMoney/cash | 29\nLicense/ID | 22\nCondom | 11\nCoupon | 3\n\nFAST: Name an animal some people keep as a pet that you would never allow in your house\nSnake | 37\nRat | 21\nLizard | 19\nTarantula | 5\nMouse | 5\nCockroach | 4\nDog | 2\n\nFAST: Name a type of bear\nGrizzly | 27\nPolar | 22\nPanda | 21\nTeddy | 10\nBrown | 4\nBlack | 3\n\nGAME: Game 10\nROUND: Name a word you might use to describe a dog that could also describe your partner\nLoyal | 22\nPlayful | 18\nHairy | 17\nCute | 14\nHorny | 8\nObedient | 6\nSweet | 5\nGreedy | 4\n\nROUND: Name a profession that would be difficult for a coward\nPolice officer | 22\nFirefighter | 19\nArmed forces | 18\nDoctor/surgeon | 15\nMortician | 7\nExterminator | 2\n\nROUND: Name something you might wear while driving\nSeatbelt | 33\nSunglasses | 27\nEyeglasses | 22\nGloves | 9\nShoes | 5\n\nFAST: How many days can you keep a banana before it goes bad?\n3 days | 28\n5 days | 22\n7 days | 21\n4 days | 8\n10 days | 5\n\nFAST: Name a state with a lot of mountains\nColorado | 33\nAlaska | 20\nMontana | 9\nWyoming | 9\nIdaho | 8\nCalifornia | 7\nUtah | 5\n\nFAST: Name a job that requires a lot of education\nDoctor | 31\nLawyer | 31\nTeacher | 21\nCollege professor | 11\nNurse | 4\n\nFAST: Name a country with a large population\nChina | 45\nIndia | 28\nUnited States | 20\nBrazil | 5\nMexico | 2\nIndonesia | 2\n\nFAST: Other than letters, name something people get in the mail\nJunk mail/ads | 24\nMagazines | 22\nBills | 17\nPackages | 14\nPostcards | 5\nChecks | 4\n\nGAME: Game 11\nROUND: Name a type of building where it always seems to be cold\nDoctor's office | 44\nWork | 19\nClassroom | 14\nDMV | 4\nHotel room | 4\nIgloo | 2\n\nROUND: Name the happiest day in a woman's life\nMarried | 41\nKids | 25\nPromotion/new job | 14\nGrandkids | 6\nGraduation/college | 4\nKid's graduation | 3\nRetirement | 3\n\nROUND: Name something you would buy after getting engaged\nDress | 44\nRing | 31\nChampagne/drinks | 11\nDinner | 6\n\nFAST: Name a type of insurance\nCar | 28\nHealth/dental | 22\nLife | 15\nHome | 10\nRenter's | 8\nFlood | 6\nTravel | 4\nBlackjack | 2\n\nFAST: Name a common candy bar component\nChocolate | 36\nPeanuts | 22\nCaramel | 15\nAlmonds | 12\nNougat | 10\nCoconut | 6\n\nFAST: Name the most annoying thing other drivers do on the road\nNot use turn signals | 28\nCut you off | 26\nSpeed | 13\nDrive too slow | 12\nTailgate | 7\nUse cell phone | 4\nLoud music | 3\n\nFAST: Name a state that has a lot of sports teams\nNew York | 33\nCalifornia | 30\nFlorida | 18\nTexas | 13\nPennsylvania | 3\nIllinois | 2\n\nFAST: Name something you might be asked to bring to a friend's party\nFood | 33\nDrinks/alcohol | 31\nDate/more guests | 19\nChairs | 5\nMusic | 4\nParty games | 2\nYourself | 2\n\nGAME: Game 12\nROUND: For what reason might you choose not to go to a new restaurant, even after someone recommended it to you?\nBad reviews online | 33\nToo expensive/budget | 21\nToo far away | 16\nDon't trust recommender | 15\nNo babysitter | 7\nDon't like cuisine | 5\nBad part of town | 3\n\nROUND: Name something you might prefer to buy in person rather than online\nClothes | 29\nCar | 28\nFood | 18\nMattress | 14\nJewelry | 4\nPerfume/cologne | 4\nShoes | 2\n\nROUND: Name a reason you might call a taxi\nNeeded a ride/no car | 46\nImpaired | 24\nLost/no directions | 9\nHard to find parking | 7\nNot enough space in car | 4\n\nFAST: Name a planet\nMars | 30\nEarth | 22\nJupiter | 16\nVenus | 10\nSaturn | 10\nPluto | 6\nUranus | 3\n\nFAST: Name something a person cares more about as they pass middle age\nRetirement | 55\nGrandchildren | 26\nAfterlife/religion | 8\nHealth | 4\nPolitics | 4\n\nFAST: Name a U.S. president who was already old when he took the job\nBiden | 35\nReagan | 23\nTrump | 22\nCarter | 5\nGeorge H.W. Bush | 5\nFord | 4\n\nFAST: Name one of Marvel's Avengers\nCaptain America | 22\nIron Man | 22\nBlack Panther | 20\nThe Hulk | 15\nBlack Widow | 9\nSpider-Man | 3\nHawkeye | 3\n\nFAST: Name a professional sport where the players make a lot of money\nFootball | 29\nBaseball | 27\nBasketball | 24\nSoccer | 7\nTennis | 7\nDarts | 2\n\nGAME: Game 13\nROUND: Name something you find in a breakfast buffet\nEggs | 25\nBacon | 24\nSausage | 19\nPotatoes/hash browns | 12\nOrange juice | 7\nCoffee | 6\nMelon | 2\n\nROUND: We only asked married people: What is the most expensive thing you've ever bought while married without telling your spouse first?\nCar | 21\nTrip/hotel room | 20\nClothes | 17\nTV | 15\nComputer | 10\nVideo games/system | 5\nBoat | 3\n\nROUND: What's something you keep in your car, just in case?\nMoney/coins | 19\nFood/water | 18\nFirst aid kit | 18\nSpare tire | 15\nMap | 7\nJumper cables | 7\nSpare clothes/shoes | 5\nFlashlight | 4\n\nFAST: Name a place where you might see someone wearing a baseball cap\nBaseball/Little League game | 44\nBeach | 31\nPark | 12\nFootball game | 6\n\nFAST: When you enter a bathroom, what color do you really hope not to see in the toilet bowl?\nBrown | 61\nYellow | 11\nGreen | 10\nRed | 10\nBlack | 2\n\nFAST: Name something you might see a commercial for during a baseball game\nCar/truck | 28\nBaseball equipment/jerseys | 26\nBaseball games/tickets | 25\nRestaurant | 9\nMedication | 6\n\nFAST: Name something in a person's closet that only comes out for special occasions\nSuit/tux | 35\nDress | 26\nTie | 14\nJewelry | 10\nDress shoes | 6\nShotgun | 4\n\nFAST: Name something associated with vampires\nTwilight | 33\nBlood/bloodsucker | 29\nGarlic | 9\nBat | 7\nCape | 7\nDracula | 5\nFangs | 4\n\nGAME: Bonus\nROUND: Name something that you might find in a bathtub\nWater | 44\nSoap | 25\nRubber duck | 10\nShampoo | 7\nBubbles | 5\n\nROUND: What would you do if you saw a ghost?\nScream | 42\nTalk to it | 24\nRun | 18\nPray | 4\nFaint | 3\nPinch myself | 3\n\nROUND: Name an artist you would avoid at karaoke if you can't sing\nMariah Carey | 21\nWhitney Houston | 18\nCeline Dion | 15\nAdele | 14\nTaylor Swift | 3\nBeyonc\u00e9 | 3\n\nROUND: Name a genre of movie that's better on the big screen\nAction/superhero | 55\nScience fiction | 15\nHorror | 11\nWildlife/nature | 3\n\nROUND: Who'd be on your \"famous men named Steve\" list?\nSteve Harvey | 42\nSteve Martin | 18\nSteve Jobs | 14\nStevie Wonder | 4\nSteven Tyler | 4\n\nROUND: Name something that can be inflated\nBalloon | 44\nTire | 25\nBeach ball | 10\nEgo | 7\nRaft | 5\n\nROUND: What's a Shakespeare character an actor might name his pet after?\nRomeo | 44\nHamlet | 17\nOthello | 17\nCaesar/Julius | 5\nPuck | 3\nHoratio | 2\nMacbeth | 2\nJuliet | 2\n\nROUND: Name a famous animated dog\nSnoopy | 47\nScooby-Doo | 20\nClifford | 9\nPluto | 8\n\nROUND: Name a part of your eyeball\nIris | 61\nPupil | 13\nCornea | 12\nRetina | 11\n\nROUND: Name something you might be referring to when you use the word \"joker\"\nPlaying card | 53\nPerson/jokester | 31\nBatman villain/movie | 13\nSteve Miller song | 3\n\nROUND: A cop pulls you over for speeding. What's an excuse you can give to get out of a ticket?\nEmergency/hospital | 40\nGotta potty | 29\nDidn't realize | 15\nLate for work | 7\nGas pedal stuck | 2\nDate night/anniversary | 2\n\nROUND: Name a living female singer who might shatter glass when she hits a high note\nMariah Carey | 42\nAdele | 17\nCeline Dion | 8\nBeyonc\u00e9 | 5\nAriana Grande | 4\nLady Gaga | 3\nTaylor Swift | 3\n\nROUND: If a man plays this instrument, he's probably good at making love\nGuitar | 39\nPiano | 19\nDrums | 11\nSax | 8\nViolin/fiddle | 8\nFlute | 4\nHarp | 4\nTrumpet | 3\n\nROUND: We asked 100 men, name a place you would never take a first date\nStrip joint | 32\nTacky restaurant | 15\nParent's house | 14\nBar/dance club | 9\nSports/tractor pull | 9\nChurch | 5\nHome/bed | 3\n\nROUND: We asked 100 women, name something you'd do at the beach if you lost your bikini top\nUse towel | 48\nCross arms/cup boobs | 17\nRun home | 13\nFlaunt it/sunbathe | 7\nGet in ocean | 6\nCry/scream | 2\nMake seaweed bikini | 2\nBlush | 2\n\nROUND: Name a word or phrase that begins with the word \"double\"\nDouble trouble | 64\nDouble Jeopardy | 9\nDoublemint | 5\nDouble down | 4\n\nROUND: Fill in the blank: My wife is like ice cream, they both ___\nDelicious | 44\nSweet | 27\nCold/frigid | 19\nCreamy | 6\nLickable | 3\n\nROUND: Name something a man has that he loves to show off to other men\nSweet wheels | 48\nSmokin' babe | 16\nPower tools | 7\nMoney/bank account | 5\nMuscles/six pack | 4\n\nROUND: Name something you turn on to relax after work\nTV/movie | 55\nTunes/radio | 31\nPhone/app | 11\nShower/bath | 3\n\nROUND: If you really want to see your man sweat, ask him for ___\nMoney | 34\nHis phone | 15\nEngagement ring | 10\nCar/Rolls Royce | 9\nDivorce | 7\nTruth/explanation | 7\nSex/threesome | 5\nA baby | 3\n\nROUND: A woman should probably not do what while she's nine months pregnant?\nSports/bungee jump | 43\nDrink/bar hop | 23\nSmoke | 7\nSex | 6\nDance/twerk | 3\nFly/travel | 3\n\nROUND: Name a US state where people say \"Y'all\"\nTexas | 37\nAlabama | 17\nGeorgia | 11\nLouisiana | 7\nArkansas | 5\nTennessee | 4\nKentucky | 4\n\nROUND: Name something you try to get rid of that always comes back\nLast 10 lbs. | 15\nIllness/headache | 11\nZits | 8\nBugs/ants | 7\nLoser mate/ex | 7\nDust | 6\nWeeds | 5\nHair/grays | 5\n\nROUND: Name something you wish you could tell your husband, but you're afraid it will end the marriage\nLame-o lover | 26\nWe're broke/I spent it | 22\nI cheated | 20\nYou're a jerk | 11\nLose that gut | 9\nI hate your mom | 6\n\nROUND: If a wife is studying to be a doctor, what might she practice on her husband?\nExam/diagnosis | 75\nCPR/mouth-to-mouth | 8\nShot/needles | 5\nStitches | 3\nConvo/bad news | 3\nSurgery/amputate | 2\nBandaging | 2\n\nROUND: Fill in the blank: Girl ____\nGirl power | 43\nGirl talk | 23\nGirlfriend | 10\nGirlboss | 3\n\"Girl, bye!\" | 3\n\nROUND: Having big lips is an advantage when you're doing what?\nKissing | 57\nEating/drinking | 17\nTrumpet/horn | 8\nPouting/smiling | 3\nBobbing for apples | 3\nApplying lipstick | 3\n\nROUND: Name an L-word you might call your boss behind his back\nLoser | 65\nLame | 8\nLazy | 8\nLiar | 6\nLoud | 2\nLove/lover | 2\n\nROUND: Name a US state that's part of New England\nMaine | 48\nMassachusetts | 33\nVermont | 7\nConnecticut | 7\n\nROUND: Name a time when you tell your partner to be quiet\nMovie/TV time | 49\nChurch | 12\nNap/bedtime | 11\nSexy time | 7\nAll. Day. Long. | 3\n\nROUND: Name something that causes people to change seats at the movies\nWant better view | 41\nNoisy neighbors | 30\nTall person in front | 18\nDirty/sticky seat | 6\nAffectionate couple | 4\n\nROUND: Name something kids are taught about Abe Lincoln\n16th President | 56\nHonest | 23\nTall | 7\nAbolitionist | 6\nBeard | 5\n\nROUND: Which North Pole resident is most likely to become jealous of Santa's power?\nElf | 45\nJack Frost | 31\nRudolph | 14\nMrs. Claus | 8\n\nROUND: Where do you like to go barefoot?\nBeach | 43\nPark | 30\nShower | 16\nBed | 8\n\nROUND: Name a US city with very aggressive drivers\nNew York | 54\nLos Angeles | 22\nChicago | 19\nBoston | 3\n\nROUND: Name a public place where it is ok to yell\nPark | 46\nConcert | 19\nSports event | 17\nAmusement park | 5\n\nROUND: Name a crime that some people probably commit every day\nSpeeding | 62\nJaywalking | 18\nLittering | 18\n\nROUND: Name a game that would be inappropriate at a company party\nSpin the bottle | 41\nStrip poker | 32\nTwister | 11\nTruth or dare | 11\nBeer pong | 3\n\nROUND: Name something tourists point up at\nTall buildings | 68\nStatues/monuments | 14\nMountains | 6\n\nROUND: If a football player loses his cup, what might he put down his pants instead?\nSocks | 21\nTowel | 13\nHis hand | 11\nShoulder/knee pad | 10\nBowl | 7\nPadded bra | 5\nToilet paper | 5\nCoconut/shell | 4\n\nROUND: Name something that could be made of gold in a billionaire's bathroom\nToilet/seat | 44\nFaucet/sink | 34\nShower/tub | 16\nToilet paper/holder | 3\nRazor | 2\n\nROUND: If a wedding took place in a deli, what might the guests throw instead of rice?\nBread/bagels | 27\nMeat/ham | 25\nCheese | 15\nSeeds/rye/poppy | 13\nLettuce | 9\nPasta | 9\n\nROUND: Name something that follows the word \"shark\"\nTank | 35\nAttack | 31\nBait | 23\nTale/tail | 4\nWeek | 4\n\nROUND: A song might be a hit. Name something else that might be a hit\nMovie | 44\nTV show | 21\nPlay | 9\nDance | 9\nBook | 8\nBaseball/sport | 6\n\nROUND: Name something you don't want people to ask you for\nMoney/donations | 91\nAge | 3\nWeight | 2\nAdvice | 2\n\nROUND: Name a kind of dog you'd be surprised to see a chihuahua pick a fight with\nPit bull | 42\nGreat Dane | 20\nGerman Shepherd | 14\nDoberman | 7\nRottweiler | 7\nSaint Bernard | 7\n\nROUND: Tell me someone who might use the phrase \"Put your hands in the air\"\nCop | 63\nRapper/singer/DJ | 23\nRobber | 9\nGym instructor | 3\n\nROUND: Name something that some people refrigerate and some people don't\nKetchup | 40\nBread | 25\nFruit | 19\nPeanut butter | 14\n\nROUND: Name something a pig might be asking for when it says \"oink oink\"\nFood | 87\nDrink/water | 8\nLove | 2\nBath | 2\n\nROUND: Name an occupation in which you trust a woman more than a man\nNurse | 20\nDoctor/dentist | 19\nBeautician/hair | 9\nNanny/day care | 7\nTeacher | 6\nPolitician | 5\nMassage therapist | 4\n\nROUND: Name a famous man whose money is a 10 but whose looks are barely a 5\nElon Musk | 25\nDonald Trump | 25\nBill Gates | 17\nJeff Bezos | 4\nMark Zuckerberg | 3\nSteve Harvey | 3\n\nROUND: Name a house you never want to be in\nHaunted house | 27\nJail/big house | 11\nDoghouse | 8\nDrug house | 7\nSmall house | 7\nGlass house | 6\nCat house | 5\nOuthouse | 5\n\nROUND: I'm getting really tired of my wife's ___\nNagging/voice | 32\nCooking | 17\nAttitude | 17\nSpending | 13\nFamily | 5\nSnoring | 5\nNo sex policy | 4\n\nROUND: If there was a store that only sold husbands, most people would try to buy one with a what?\nJob | 24\nPersonality/humor | 15\nWarranty/guarantee | 14\nHeart/character | 12\nBank account | 10\nBody/butt | 9\nHead of hair | 3\nBrain | 2\n\nROUND: Name something you'd do if the person sitting next to you on an airplane had body odor\nChange seats | 39\nCover nose/wear a mask | 24\nTurn head | 6\nEndure/enjoy it | 6\nSpray perfume | 6\n\"You reek, yo\" | 3\nSleep | 3\nHang out in the bathroom | 3\n\nROUND: Name something a funeral director would hate to discover about the body they're about to bury\nThat it's alive | 60\nThat it's the wrong person | 18\nThat it reeks | 6\nThat it's missing | 5\nThat it has something contagious | 3\n\nROUND: If you live to be 100, what do you think you'll be doing on Saturday night?\nSleeping | 37\nWatching TV | 28\nHaving sex | 5\nDancing | 4\nDrinking | 4\nEating | 3\nGambling | 3\n\nROUND: Name something that might be a day old\nFood | 71\nA baby | 16\nAnimal/insect | 8\nNews | 3\n\nROUND: Name something a wife turns on just to annoy her husband\nTV | 50\nRadio | 23\nVacuum | 13\nThe lights | 4\n\nROUND: Name something that thrill seekers love to ride on\nRollercoaster | 77\nMotorcycle | 8\nHang glider | 3\nZip line | 3\n\nROUND: Name something people try to squeeze into\nTight clothes/shoes | 84\nParking spot | 3\nCrowded bus | 2\nDining booth | 2\n\nROUND: Name a question that mothers love to ask their grown sons\nMet Ms./Mr. Right? | 36\nHaving kids? | 20\nEating enough? | 15\nLove/miss me? | 6\nHow are you? | 6\nAre you making money? | 4\nAre you cleaning? | 4\nAre you having sex? | 4\n\nROUND: Name something you shouldn't be holding while you're driving\nPhone | 59\nFood or drink | 12\nAlcoholic beverage | 12\nCrying baby | 11\nCigarette | 2\nMurder weapon | 2\n\nROUND: Name a musical instrument people strum\nGuitar | 69\nBanjo | 21\nUkulele | 4\nHarp | 2\n\nROUND: Name a profession that involves getting wet\nDiver/swimmer | 50\nLifeguard | 27\nFirefighter | 9\nPlumber | 5\n\nROUND: Name a place that always has a long bathroom line\nSports venue | 28\nConcert | 27\nBar/club | 15\nMovie | 8\nTheme park/fair | 6\nRestaurant | 5\nEvery ladies' room | 4\n\nROUND: What is a common fear that many people have?\nHeights | 50\nSpiders | 25\nPublic speaking | 15\nFlying | 10\n\nROUND: Name a household chore that nobody likes to do\nCleaning the bathroom | 45\nWashing dishes | 25\nVacuuming | 20\nDoing laundry | 10\n\nROUND: Name something people do when they are bored\nWatch TV | 40\nPlay video games | 30\nRead a book | 15\nTake a nap | 15\n\nROUND: Name an occupation that begins with the letter \"J\"\nJanitor | 62\nJudge/justice | 19\nJeweler | 5\nJockey | 4\nJournalist | 4\nJuggler | 3\n\nROUND: Name something that might be brewing\nCoffee | 37\nBeer | 28\nTea | 17\nTrouble | 8\nA storm | 5\nA plot | 3\n\nROUND: Name the most useful body part that begins with the letter \"L\"\nLegs | 77\nLips | 12\nLungs | 6\nLiver | 4\n\nROUND: Name something an athlete might break\nBone/body part | 80\nA record | 16\nBat/equipment | 2\nRules/the law | 2\n\nROUND: Name something in a bakery a baker might call his wife\nHoney/buns | 32\nHis oven | 9\nSweet/sweetie | 9\nCupcake | 8\nMuffin | 7\nSugar | 5\nDonut | 5\nDoughy | 4\n\nROUND: If your dog ran away, name something you'd be surprised he took with him\nThe cat | 23\nLeash/collar | 17\nFood/bowl | 16\nHis bone | 9\nClothes/shoe | 6\nBed/pillow | 6\nFavorite toy | 4\nWallet/money | 4\n\nROUND: Name an occasion where parents force their kids to wear a certain outfit\nWedding | 26\nEaster | 23\nHalloween | 20\nChurch | 15\nChristmas | 4\nSchool picture day | 4\n\nROUND: Name a reason that someone might ride their bike to work\nNo car | 46\nExercise | 23\nSave gas | 20\nEnvironment | 7\n\nROUND: Name qualities of a bad boss\nMicromanager | 29\nIncompetent | 24\nAngry | 20\nIrresponsible | 14\nOblivious | 13\n\nROUND: Name a food dogs love just as much as humans do\nSteak | 48\nChicken | 14\nBread | 13\nHamburger | 13\nCheese | 8\n\nROUND: Name something that shakes, rattles, and rolls\nAn old car | 31\nA rattle/toy | 29\nA rattlesnake | 15\nMusic/singers | 8\nDancing bod/booty | 4\nDice | 4\n\nROUND: Other than feet, name something that runs\nWater/toilet | 37\nEngine/car | 24\nRefrigerator | 10\nNose | 8\nPantyhose | 8\nClock | 3\n\nROUND: Name a word that rhymes with \"election\"\nSelection | 32\nErection | 23\nPerfection | 6\nDetection | 6\nProtection | 5\nRejection | 4\nCollection | 4\nSection | 4\n\nROUND: Name something with teeth\nAnimals | 66\nPeople | 19\nA comb | 8\nA zipper | 4\nA saw | 2\n\nROUND: Name something you would ask the Wizard for in the Land of Oz\nMoney | 37\nHealth/a new heart | 17\nA brain | 7\nHot bod | 5\nPeace on Earth | 4\nLove | 4\nHappiness | 4\nMagic power/to fly | 4\n\nROUND: Name something people might only do once a week\nLaundry | 27\nGrocery shop | 25\nExercise | 21\nGo to church | 15\nMow the yard | 12\n\nROUND: Name something a husband might find all over the bed that makes him suspect his wife is having an affair with a baker\nFlour | 70\nBaked goods/crumbs | 10\nSugar | 10\nIcing/frosting | 5\nDough | 2\nYeast | 2\n\nROUND: Name another word people say for \"rear end\"\nButt/buttocks | 54\nArse | 18\nBackside | 6\nDerriere | 4\nBottom | 3\nHeine | 3\n\nROUND: Name an activity that's easier to do when it's windy\nFly a kite | 89\nSail | 7\nSurf | 2\nAir dry clothes | 2\n\nROUND: Name a food that you might lick\nIce cream | 40\nLollipop | 25\nStamp | 16\nPopsicle | 11\nEnvelope | 8\n\nROUND: Name something people deliver for a living\nNewspapers | 33\nMail | 28\nPizza | 20\nFlowers | 6\nPackages | 3\nFurniture | 2\nBabies | 2\n\nROUND: Name something you'd do in front of a mirror\nBrush teeth | 26\nBrush hair | 23\nPop a pimple/zit | 19\nCheck your outfit | 17\nPractice dance moves | 15\n\nROUND: Name something people tend to fall out of\nTree | 36\nLove | 25\nBed | 21\nChair | 12\nCar | 6\n\nROUND: Name a reason to celebrate with a party\nGraduation | 32\nWedding | 26\nHoliday party | 20\nBar Mitzvah | 14\nBachelor/bachelorette | 8\n\nROUND: What's the most fun thing to do with another woman?\nShop | 46\nYak/gossip | 31\nDine out | 6\nDrink cocktails | 5\nLaugh | 4\nMake out | 3\n\nROUND: Name something you might eat with crackers\nSoup | 28\nCheese | 24\nPeanut butter | 21\nChili | 16\nSliced meats | 11\n\nROUND: Name something you might do at night\nRead a book | 26\nPlay on your phone | 23\nPlay a board game | 20\nPlay a videogame | 17\nMeditate | 14\n\nROUND: Name hot things\nFire | 26\nCoffee | 24\nTea | 21\nStove | 16\nFireplace | 13\n\nROUND: If a man ran out of deodorant, name a fruit he might rub under his pits to hide the odor\nOrange | 38\nLemon | 35\nApple | 7\nPineapple | 7\nBanana | 3\nStrawberry | 2\nLime | 2\n\nROUND: Name a gift to surprise a person you know\nNew car | 30\nClothes | 25\nGift card | 20\nMoney | 14\nJewelry | 11\n\nROUND: Name things you would post on social media\nSelfie | 31\nVacation pictures | 24\nPictures of friends | 19\nYour meal | 15\nYour coffee | 11\n\nROUND: Name an animal that starts with the letter \"E\"\nElephant | 85\nEagle | 7\nEel | 3\nEmu | 3\n\nROUND: Give me one word you'd use to describe the last kiss your man gave you\nWarm | 27\nSloppy | 25\nWet | 21\nQuick | 14\nSweet | 5\nPerfect | 4\nHappy | 2\n\nROUND: Name a word that rhymes with \"teeny\"\nWeenie | 71\nBeanie | 15\nMeanie | 12\nGenie | 2\n\nROUND: Name something you do that rhymes with \"grow up\"\nThrow up | 74\nShow up | 16\nBlow up | 8\nSlow up | 2\n\nROUND: Name something that's easier to catch than catching a man\nCold/flu | 58\nFish | 26\nBus | 11\nFrisbee | 3\n\nROUND: Name something that might come out of your nose when you laugh\nSnot | 48\nMilk | 32\nWater | 5\nSoda | 4\nBreath | 3\n\nROUND: Name something to which a lot of kids seem almost addicted\nComputer/games | 41\nCandy/junk food | 29\nTelevision | 20\nMusic | 5\n\nROUND: Name something people ride that causes them to throw up\nRoller coaster | 56\nBoat/ship | 13\nCar | 10\nFerris wheel | 9\n\nROUND: Fill in the blank: I did everything for my guy and I never got a ____\nThank-you | 74\nNickel/dime | 10\nRing/diamond | 9\nKiss | 4\n\nROUND: Name a soda that people like to drink\nCoca-Cola | 39\nDiet Coke | 29\nPepsi | 14\nDr Pepper | 11\nMountain Dew | 7\n\nROUND: Name something that drips\nWater/faucet | 92\nA nose | 4\nA candle | 2\nCoffee | 2\n\nROUND: Name something kids just love to jump on\nBed | 71\nTrampoline | 20\nCouch | 5\nPile of leaves | 3\n\nROUND: Give me a three-letter word that starts with the letter \"Z\"\nZoo | 40\nZip | 18\nZap | 15\nZen | 13\nZit | 13\n\nROUND: Name an occasion for which you might wear lucky underwear\nHot date | 30\nJob interview | 16\nCasino/gambling | 11\nSporting event | 9\nWedding/night | 7\nAnniversary | 5\nValentine's Day | 4\nExam/finals | 4\n\nROUND: Name something you'd do if your date took you to Chuck E. Cheese\nPlay games | 29\nLeave/walk out | 28\nEat lots of pizza | 15\nDump him | 15\nLaugh | 12\n\nROUND: Name a place where people tend to lose their keys\nHome | 55\nShopping mall | 17\nPurse | 10\nCar | 7\nBar | 6\nBeach | 5\n\nROUND: Name something a cowboy might ride if he lost his horse\nDonkey/mule | 42\nBull/cow | 31\nMotorcycle | 11\nTruck/car | 8\nTrain | 4\nAnother horse | 2\n\nROUND: Name ways to get rich quickly\nInvest | 28\nSave money | 24\nBuy bitcoin | 20\nGamble | 15\nGet a job | 13\n\nROUND: Name a reason people might give for running late to work\nOverslept | 52\nTraffic | 25\nCar problems | 17\nIllness | 6\n\nROUND: Name the worst thing to forget to pack when you go on vacation\nToiletries | 29\nClothes/shoes | 28\nMoney/credit card | 20\nMedication | 9\nCamera | 6\n\nROUND: Name something that gets pumped up\nTire | 48\nBalloon | 13\nBall | 10\nMuscles | 8\n\nROUND: Name a weather condition that would be a good name for a wrestler\nTornado | 19\nStormy/storm | 18\nThunder/thunderstorm | 16\nHurricane | 12\nTsunami | 6\n\nROUND: Name a word that rhymes with \"will\" that's associated with doctors\nBill | 63\nPill | 22\nKill | 10\nChill | 3\nIll | 2\n\nROUND: Name a place that's filled with people who don't want to be there\nJail/prison | 36\nHell | 10\nWork/meetings | 10\nCemetery | 8\nChurch | 8\n\nROUND: Fill in the blank: You're in deep ____\nDoo-doo | 53\nTrouble | 22\nWater | 21\nSleep | 4\n\nROUND: Name something specific you make sure to clean before company comes over\nBathroom | 59\nKitchen | 18\nCarpet/floor | 11\nLiving room | 3\nMyself | 3\n\nROUND: Name a movie monster you think could take Dracula in a fight\nGodzilla | 43\nFrankenstein | 26\nKing Kong | 13\nWolfman/werewolf | 10\nFreddy Krueger | 5\nJason | 2\n\nROUND: Name an office supply you'd use to pick food out of your teeth\nPaper clip | 53\nPaper/envelope | 12\nPen/pencil | 9\nStaple | 9\nLetter opener | 8\nTack/pin | 6\n\nROUND: Name something in your refrigerator that you should thank a cow for\nMilk | 68\nCheese | 19\nSteak/hamburger | 8\nButter | 4\n\nROUND: Name something people say is on the house\nDrink | 88\nDessert/meal | 3\nAddress | 2\nChimney | 2\nRoof | 2\n\nROUND: Which of the Seven Dwarfs describes how you feel after a couple of drinks?\nHappy | 56\nDopey | 25\nSleepy | 10\nBashful | 5\nGrumpy | 3\n\nROUND: Fill in the blank: Hold the ____\nPhone | 26\nDoor | 14\nMayo | 10\nElevator | 9\nLine | 6\n\nROUND: Name your favorite thing to do at parties\nDance | 45\nSocialize/talk | 21\nDrink | 18\nEat | 8\nSing/karaoke | 6\n\nROUND: Fill in the blank: In the bedroom, my husband's superhero name would be ____ Man\nIron Man | 25\nSuperman | 24\nMinuteman | 14\nMacho Man | 11\nBatman | 11\nSpider-Man | 2\n\nROUND: Name something that might be referred to as a dead end\nA street/road | 47\nA job | 28\nA relationship | 14\nAn argument | 5\nA lead/info | 2\nHair | 2\n\nROUND: If Batman went broke, he just might have to sell his Bat-what?\nBatmobile | 81\nBatcave | 9\nBatcopter | 2\nBatcycle | 2\nBatplane | 2\n\nROUND: Roses are red, violets are blue. What kind of flowers do cheap guys buy you?\nDaisies | 39\nCarnations | 38\nNone/invisible | 9\nTulips | 6\nDandelions | 3\nPlastic/fake | 3\n\nROUND: Name someplace a teenager complains about having to go\nSchool/college | 56\nChurch | 26\nFamily function | 9\nDentist/doctor | 4\nGrocery store | 2\nWork | 2\n\nROUND: Name a way eggs are prepared that could also describe a person\nScrambled | 53\nHard-boiled | 13\nOver easy | 12\nFried | 11\nSunny-side up | 7\nEggs Benedict | 2\n\nROUND: Name something specific that has a long neck\nGiraffe | 78\nOstrich | 10\nBottle/beer bottle | 4\nCrane | 3\nSwan | 3\nA glass | 2\n\nROUND: What's something that can turn an ordinary bath into a romantic one?\nCandles | 39\nBubbles | 34\nRose petals | 9\nAnother person | 7\nMusic | 3\nAlcohol | 3\nBath oil | 3\n\nROUND: Name something that some people are afraid to ride on or in\nAirplane | 44\nMotorcycle | 21\nRoller coaster | 16\nBoat | 4\nHorse | 4\nElevator | 3\n\nROUND: Fill in the blank: Tongue ______\nTongue-tied | 33\nTongue-in-cheek | 23\nTongue twister | 10\nTongue lashing | 8\nTongue depressor | 7\nTongue kiss | 4\n\nROUND: Name something that has the word \"super\" in it\nSuperman | 47\nSuper Bowl | 9\nSupermarket | 9\nSuper glue | 6\nSuperintendent | 6\nSupersize | 5\nSuperstar | 5\n\nROUND: Fill in the blank: Lady _____\nLady Gaga | 27\nLady Luck | 24\nLady Godiva | 18\nLadybug | 13\nLady-killer | 4\nLady parts | 3\n\nROUND: Name something that comes in packs of six or 12\nSoda | 36\nBeer | 35\nEggs | 9\nHot dogs | 4\nDonuts | 3\nGum | 3\nToilet tissue | 3\n\nROUND: Name a US city where lots of rich people live\nLA/Beverly Hills | 48\nNew York | 21\nMiami | 9\nLas Vegas | 8\nPalm Beach | 4\nPhiladelphia | 4\nSan Francisco | 4\n\nROUND: Name a way your man is like a good cut of meat\nLean | 24\nTender | 19\nBeefy | 11\nJuicy | 10\nPrime | 7\nRare | 6\nWell-done | 5\n\nROUND: After you murder someone, name something specific you must quickly get rid of\nThe weapon | 58\nThe body | 27\nBlood | 6\nFingerprints | 5\nMy clothes/shoes | 4\n\nROUND: Fill in the blank: Having a bird poop on you is bad, but imagine how much worse it would be if ______ could fly\nElephants | 29\nCows | 22\nPigs | 21\nHorses | 12\nDogs | 7\nHumans | 3\nRats | 2\n\nROUND: Name a good place to go when you want to cry\nBed/bedroom | 46\nShower/bathroom | 27\nMovie/theater | 9\nMy car | 4\nA friend's | 3\nThe woods | 2\nIn a closet | 2\n\nROUND: If you ran your fingers through a man's hair, what would you hate to find in it?\nLice/bugs | 45\nDandruff | 13\nDirt | 13\nOil/grease | 9\nGel | 6\nExtensions | 3\nFood | 2\n\nROUND: Name a kind of ball it might feel like a woman is pushing out when she gives birth\nBasketball | 49\nBowling ball | 17\nFootball | 8\nBeach ball | 7\nSoccer ball | 6\nMedicine ball | 4\nSoftball | 2\n\nROUND: Name an animal that's easy to imitate in charades\nMonkey/ape | 32\nDog | 21\nCat | 16\nBird | 14\nElephant | 4\nKangaroo | 4\nRabbit | 4\n\nROUND: Name a kind of hoop\nHula-Hoop | 74\nBasketball hoop | 18\nEarring hoop | 4\nEmbroidery hoop | 3\n\nROUND: Tell me something you have that has lasted longer than most of your relationships\nShoes/clothes | 17\nJewelry/watch | 13\nHouse | 10\nCar | 9\nFriendships | 8\nPet | 8\nChildren | 5\nJob | 4\n\nROUND: Fill in the blank: My man is a love ____\nMachine | 42\nBug | 14\nMuffin | 10\nAddict | 10\nHound | 8\nMagnet | 4\nBoat | 3\n\nROUND: What US state do you think has the most beautiful women?\nCalifornia | 53\nFlorida | 15\nHawaii | 12\nNew York | 9\nIndiana | 2\nNew Jersey | 2\nTexas | 2\nGeorgia | 2\n\nROUND: Name something that's cheap and greasy\nBurger | 36\nFrench fries | 32\nChicken/wings | 7\nOil/grease/lard | 7\nPizza | 5\nBacon | 4\nMy ex | 2\nTaco | 2\n\nROUND: Tell me something of yours that you swear is possessed\nChildren | 16\nCar | 14\nHouse | 10\nPet | 10\nComputer | 9\nMyself | 8\nCellphone | 5\nSpouse | 4\n\nROUND: Tell me a country where you think the men are sexier than American men\nItaly | 35\nFrance | 15\nAustralia | 12\nEngland | 6\nSpain | 6\nBrazil | 4\nIreland | 4\nNorway | 4\n\nROUND: Give me a phrase that starts with the words \"Off the...\"\nOff the wall | 34\nOff the hook | 29\nOff the cuff | 10\nOff the record | 7\nOff the chart | 6\nOff the deep end | 2\nOff the rack | 2\nOff the top of your head | 2\n\nROUND: Name something you stuff just as full as you can get it\nTurkey | 39\nTrash cans | 14\nChristmas stocking | 6\nSuitcase | 6\nPillow | 6\nTeddy bear | 5\nPurse | 5\nStomach | 4\n\nROUND: Give me a word that rhymes with \"hustle\"\nBustle | 73\nMuscle | 15\nRustle | 9\nTussle | 3\n\nROUND: If a man speaks seven languages, which one would he use when he wants to sound sexy?\nFrench | 60\nItalian | 23\nEnglish/Cockney | 8\nSpanish | 3\nBody language | 2\n\nROUND: Name a good musical instrument for someone who is full of hot air\nTuba | 56\nTrumpet | 17\nTrombone | 8\nBagpipes | 8\nSaxophone | 5\nFlute | 4\n\nROUND: You know a guy is really into you if he kisses your what?\nForehead/head | 30\nCheek | 22\nNeck | 15\nLips | 14\nHand | 11\nEars | 7\n\nROUND: What would it be hard to do if you accidentally put on superglue instead of lipstick?\nEat | 32\nTalk | 32\nKiss | 25\nBreathe | 8\nTake it off | 2\n\nROUND: Name an animal that doesn't have a leg to stand on\nSnake | 59\nFish/shark/eel | 23\nWhale | 5\nSeal/sea lion | 4\nDolphin/porpoise | 3\nSnail/slug | 3\nWorm | 2\n\nROUND: Name an animal that might like to watch the DVD \"Squirrels Gone Wild\"\nDog | 39\nCat | 21\nSquirrel | 21\nChipmunk | 8\nCoyote | 3\nBird/eagle | 3\nRabbit | 2\n\nROUND: Name a place you stop going to when you're broke\nRestaurants | 32\nStore/mall | 16\nBar/nightclub | 16\nCasino | 15\nThe movies | 8\nThe bank | 4\nRacetrack | 3\nBall game | 2\n\nROUND: Name the first thing Steve Harvey would remove if he were in a game of strip poker\nHis tie | 42\nHis shoes | 15\nHis shirt | 14\nHis jacket | 9\nHis hat | 6\nHis mustache | 4\nHis watch | 3\nHis pants | 2\n\nROUND: Name something a mother might pick out for her adult son\nClothes | 79\nA woman/wife | 9\nFurniture | 3\nGroceries/food | 2\n\nROUND: If they made a Judge Judy doll, name something it might come with\nGavel/mallet | 64\nBig mouth/attitude | 15\nRobe/gown | 14\nGlasses | 2\n\nROUND: Name something that parents can't wait for their children to get out of\nThe house | 36\nDiapers | 35\nSchool/college | 21\nTeens/puberty | 4\n\nROUND: In one word, describe the underwear your man is wearing right now\nBoxers | 31\nTighty-whities | 23\nBriefs | 19\nNone | 6\nTorn | 5\nUgly | 5\nSexy | 3\nBoring | 3\n\nROUND: Name a place you'd hate to find toenail clippings\nMy food/plate | 48\nMy bed | 36\nOn floor/in rug | 6\nTable/counter | 5\nOn couch | 2\n\nROUND: Name an American city where they know how to party hard\nNew Orleans | 31\nNew York | 21\nLas Vegas | 19\nLos Angeles | 10\nMiami | 4\nChicago | 4\n\nROUND: Name something you associate with camels\nHump | 71\nDesert | 13\nCigarettes | 5\nToe/foot | 3\nWater | 3\nSmell/bad breath | 2\n\nROUND: If Steve Harvey were your neighbor, name something of his you might ask to borrow\nCar | 24\nSuits/clothes | 19\n$15 million | 17\nJokes/humor | 7\nMower/lawn service | 5\nSugar | 5\n\nROUND: Name a place you'd hate to spend even one night\nIn-laws' home | 20\nJail/prison | 19\nHospital | 12\nOffice/work | 8\nOn the couch | 7\nCampground | 7\n\nROUND: Name something you'd hate to have happen while you're taking a bath\nPhone rings | 35\nNo hot water | 24\nDoorbell rings | 8\nGet electrocuted | 6\nPower outage | 4\nSlip/fall | 4\nSomeone comes in | 4\n\nROUND: Name something of your wife's you like to wear because it's so soft\nHer robe | 33\nHer pajamas | 16\nHer sweater | 15\nHer slippers | 11\nHer T-shirt | 9\nHer coat | 5\nHer nightie | 3\nHer scarf | 3\n\nFAST: What do people eat in the hospital?\nJell-O | 46\nSoup | 28\nIce cream | 12\nPudding | 8\nApple sauce | 6\n\nFAST: What is a common item people forget to take with them when leaving the house?\nKeys | 50\nPhone | 25\nWallet | 15\nSunglasses | 10\n\nFAST: What is a popular pizza topping?\nPepperoni | 50\nMushrooms | 20\nSausage | 15\nGreen peppers | 15\n\nFAST: Name a food that is commonly deep-fried\nChicken | 61\nPotatoes/fries | 23\nSeafood | 11\nEggplant | 2\n\nFAST: Name a word a dog understands\nSit | 54\nCome | 11\nWalk | 6\nFood | 6\nTheir name | 5\nStay | 4\nFetch | 3\nTreat | 2\n";
 
-let code,deal,st,spy=false;
+let uid=Date.now();
+const nid=()=>'q'+(uid++).toString(36);
+function parseItems(txt,defTag=''){
+ const items=[];let cur=null,g=defTag,pend=null;
+ const start=(q,kind)=>{cur={id:nid(),q:q.trim(),a:[],tag:g,kind};items.push(cur);pend=null};
+ String(txt||'').split(/\r?\n/).forEach(raw=>{
+  let l=raw.trim();if(!l||l.startsWith('//'))return;let m;
+  if(m=l.match(/^game\s*:\s*(.*)$/i)){g=m[1].trim()||defTag;cur=null;return}
+  if(m=l.match(/^(?:round\s*(?:x\s*[1-9])?|question|q)\s*:\s*(.*)$/i)){start(m[1],'r');return}
+  if(m=l.match(/^(?:fast money|fast|fm)\s*:\s*(.*)$/i)){start(m[1],'f');return}
+  if(m=l.match(/^\d{1,3}[.)]\s+(.{6,})$/)){start(m[1],'r');return}
+  const n=l.replace(/\s*\((\d+)\)?\s*$/,' | $1');
+  if(cur&&(m=n.match(/^(.*?)[\s|,:=\-–—]+(\d+)$/))&&m[1].trim()){cur.a.push({t:m[1].replace(/[\s|,:=\-–—]+$/,'').trim(),p:+m[2]});pend=null;return}
+  if(cur&&pend&&/^\d+$/.test(l)){cur.a.push({t:pend,p:+l});pend=null;return}
+  if(/[?:]$/.test(l)&&l.length>12){start(l.replace(/:$/,''),'r');return}
+  pend=l.length<60?l:null});
+ items.forEach(it=>it.a.sort((x,y)=>y.p-x.p));
+ return{items:items.filter(it=>it.q&&it.a.length)}}
+const byId=id=>G.lib.find(x=>x.id===id);
+function fillShow(game,lib){if(!G.showFmt)return game;
+ const used=new Set([...game.rounds.map(r=>r.id),...game.fm]),pool=lib.filter(x=>x.kind!=='f'&&!used.has(x.id)&&x.a.length>=4),pref=pool.filter(x=>x.tag==='Bonus'),src=pref.length?pref:pool;
+ const pick=(arr)=>arr.splice(Math.floor(Math.random()*arr.length),1)[0];
+ const reg=src.filter(x=>x.a[0].p<50),sd=src.filter(x=>x.a[0].p>=60);
+ while(game.rounds.length<4&&(reg.length||src.length)){const x=pick(reg.length?reg:src);if(x)game.rounds.push({id:x.id,mult:1})}
+ if(game.rounds.length===4){const x=sd.length?pick(sd):null;if(x&&!game.rounds.some(r=>r.id===x.id))game.rounds.push({id:x.id,mult:3})}
+ return game}
+function presetGame(lib,tag){const its=lib.filter(x=>x.tag===tag),rs=its.filter(x=>x.kind!=='f'),n=rs.length;return{rounds:rs.map((x,i)=>({id:x.id,mult:n>=3&&i===n-1?3:n>=3&&i===n-2?2:1})),fm:its.filter(x=>x.kind==='f').slice(0,5).map(x=>x.id)}}
+const SHOW=[1,1,2,3];
+const fmtLabel=i=>G.showFmt?(i<4?['Single','Single','Double','Triple'][i]:i===4?'Sudden death':'Backup sudden death'):'';
+function buildP(){
+ const rounds=G.game.rounds.map(r=>byId(r.id)&&{it:byId(r.id),mult:r.mult||1}).filter(Boolean).map((x,i)=>{const a=[...x.it.a].sort((a,b)=>b.p-a.p),sd=G.showFmt&&i>=4;
+  return{q:x.it.q,a:sd?a.slice(0,1):a.slice(0,8),mult:G.showFmt?(sd?3:SHOW[i]):x.mult,n:i+1,sd}});
+ const q=G.game.fm.map(byId).filter(Boolean).map(it=>({q:it.q,a:[...it.a].sort((a,b)=>b.p-a.p)}));
+ return{rounds,sets:[{g:'',q}]}}
+const saveG=()=>store.set('G',G);
 
-function build(c){
-  const r=rng(c);
-  const words=shuffle(WORDS,r).slice(0,25);
-  const first=r()<.5?"red":"blue",second=first==="red"?"blue":"red";
-  const key=shuffle([...Array(9).fill(first),...Array(8).fill(second),...Array(7).fill("neu"),"sin"],r);
-  return{words,key,first};
-}
-function fresh(){return{up:Array(25).fill(false),turn:deal.first,clue:null,left:null,hist:[],win:null,why:"",approved:[]}}
-function unlockFor(c,req,team){return 1000+hash(c+"|"+req+"|"+team+"|wordspies")()%9000}
-function getLS(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let me=null,myReq=0,reqTeam="red",apTeam="red",apForce=false;
-function save(){try{localStorage.setItem("ws:"+code,JSON.stringify(st))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem("ws:"+code));if(s&&Array.isArray(s.up)&&s.up.length===25)return s}catch(e){}return null}
+const defG=()=>({title:'Family Feud Night',teams:['Team 1','Team 2'],keys:['ControlLeft','ControlRight'],fmTarget:200,fmT:[20,25],winAt:300});
+const first=!store.get('G');
+let G=Object.assign(defG(),store.get('G')||{});
+if(!Array.isArray(G.lib)){G.lib=parseItems(G.text||SAMPLE).items;G.game=presetGame(G.lib,G.lib[0]?.tag||'');}
+if(!G.game)G.game={rounds:[],fm:[]};
+delete G.text;
+if(G.keys+''==='KeyA,KeyL')G.keys=['ControlLeft','ControlRight'];
+if(G.showFmt==null){G.showFmt=true;if(G.winAt==null)G.winAt=300;G.game=fillShow(G.game,G.lib)}
+if(G.winAt==null){G.winAt=300;const rr=G.game.rounds;if(rr.length===3&&rr.every(r=>(r.mult||1)===1)){rr[1].mult=2;rr[2].mult=3}}
+let P=buildP();
 
-function start(c){
-  code=clean(c)||newCode();
-  deal=build(code);
-  st=load()||fresh();
-  if(!Array.isArray(st.approved))st.approved=[];
-  me=getLS("ws:me:"+code);
-  myReq=getLS("ws:req:"+code);
-  if(!(myReq>=1000&&myReq<=9999)){myReq=1000+Math.floor(Math.random()*9000);setLS("ws:req:"+code,myReq)}
-  $("spyGate").hidden=true;$("approveBox").hidden=true;
-  if(clean(location.hash.slice(1)).replace(/-spy$/,"")!==code){try{history.replaceState(null,"","#"+code)}catch(e){location.hash=code}}
-  $("codeOut").textContent=code;
-  render();
-}
+const blank5=()=>Array.from({length:5},()=>({t:'',m:-2,p:0,sT:0,sP:0}));
+const newFM=()=>({set:0,qi:-1,showQ:false,p:0,cells:[blank5(),blank5()],hideP1:false,time:G.fmT[0],run:false,team:-1});
+const newS=()=>({players:[],adj:[0,0],view:'title',r:0,rev:[],strikes:0,showQ:true,pot:0,awarded:-1,ctl:-1,armed:false,scores:[0,0],fx:null,fm:newFM()});
+let S=Object.assign(newS(),store.get('S')||{});
+S.fm.run=false;S.armed=false;
+let key=store.get('key')??true,mute=false,tv=null,tick=null,stageKey='',lastFx=0;
+const keyName=c=>{const m=String(c||'').match(/^(Control|Shift|Alt|Meta)(Left|Right)$/);if(m)return m[2]+' '+{Control:'Ctrl',Shift:'Shift',Alt:'Alt',Meta:'Cmd'}[m[1]];return String(c||'').replace(/^Key|^Digit/,'').replace(/^Arrow/,'Arrow ')||'?'};
 
-function remaining(t){return deal.key.filter((k,i)=>k===t&&!st.up[i]).length}
-function other(t){return t==="red"?"blue":"red"}
+/* ---------- sound ---------- */
+let ac;
+function tone(f,d,type='sine',v=.2,t0=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SND={
+ ding(){tone(880,.6,'triangle',.28);tone(1320,.7,'triangle',.18,.07)},
+ buzz(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,d=1.05,out=ac.createGain(),lp=ac.createBiquadFilter(),am=ac.createOscillator(),amg=ac.createGain();
+  lp.type='lowpass';lp.frequency.value=2400;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.32,t+.015);out.gain.setValueAtTime(.32,t+d-.06);out.gain.linearRampToValueAtTime(0,t+d);
+  am.frequency.value=38;amg.gain.value=.12;am.connect(amg).connect(out.gain);
+  [[146,'sawtooth',.5],[149,'square',.35],[293,'sawtooth',.25],[440,'square',.08]].forEach(([f,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g).connect(lp);o.start(t);o.stop(t+d)});
+  lp.connect(out).connect(ac.destination);am.start(t);am.stop(t+d)}catch(e){}},
+ dbl(){SND.buzz();setTimeout(()=>SND.buzz(),260)},
+ boom(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const len=ac.sampleRate*1.2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  for(let k=0;k<14;k++){const at=ac.currentTime+.35+k*.34+Math.random()*.15,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=600+Math.random()*1600;g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start(at)}
+  SND.win()}catch(e){}},
+ bell(){[0,.09,.18].forEach(d=>{tone(1568,.25,'square',.12,d);tone(2093,.25,'triangle',.1,d)})},
+ win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.22,i*.12))},
+ tick(){tone(1200,.05,'square',.07)}};
+const snd=k=>{if(!mute&&HOST)SND[k]()};
 
-function render(){
-  $("root").classList.toggle("spy",spy);
-  $("spyBtn").classList.toggle("on",spy);
-  $("spyBtn").setAttribute("aria-pressed",spy);
-  $("spyBtn").textContent=spy?"Hide key":"Spymaster key";
-  if(me)$("spyBanner").textContent=`You're the ${NAMES[me.team]} spymaster${me.name?" ("+me.name+")":""}. Keep your screen to yourself. Dimmed cards have been guessed.`;
-  $("spyList").innerHTML=["red","blue"].map(t=>{
-    const a=st.approved.filter(x=>x.team===t);
-    const cls=t[0]+(a.length?" ok":"")+(a.length>1?" dup":"");
-    const who=a.length?a.map(x=>esc(x.name||"#"+x.req)).join(" + ")+" ✓":"not approved yet";
-    return `<span class="${cls}">${NAMES[t]} spymaster: ${who}</span>`;
-  }).join("");
-  const b=$("board");
-  b.innerHTML=deal.words.map((w,i)=>{
-    const k=deal.key[i],up=st.up[i];
-    const cls=["card",(spy||up)?k:"",up?"up":""].join(" ");
-    const tag=up?`<span class="tag">${k==="neu"?"bystander":k==="sin"?"assassin":NAMES[k]}</span>`:"";
-    return `<button type="button" class="${cls}" data-i="${i}" ${up&&!spy?'aria-disabled="true"':""} aria-label="${w}${up?", "+(k==="neu"?"bystander":k==="sin"?"assassin":NAMES[k]):""}">${w}${tag}</button>`;
-  }).join("");
-  $("redLeft").textContent=remaining("red");
-  $("blueLeft").textContent=remaining("blue");
-  const t=$("turn");
-  t.className="turn "+(st.win?st.win[0]:st.turn[0]);
-  t.textContent=st.win?`${NAMES[st.win]} wins!`:`${NAMES[st.turn]}'s turn`+(st.turn===deal.first&&!st.hist.length?" (goes first)":"");
-  const cs=$("clueShow");
-  if(st.clue&&!st.win){
-    cs.hidden=false;
-    cs.textContent=`Clue: ${st.clue.w} · ${st.clue.n==="inf"?"∞":st.clue.n}`;
-    const em=document.createElement("em");
-    em.textContent=st.left===Infinity||st.left===null?"guess freely":`${st.left} guess${st.left===1?"":"es"} left`;
-    cs.appendChild(em);
-    $("clueWord").hidden=$("clueNum").hidden=true;$("clueBtn").textContent="Change clue";
-  }else{
-    cs.hidden=true;$("clueWord").hidden=$("clueNum").hidden=false;$("clueBtn").textContent="Set clue";
-  }
-  $("winBox").hidden=!st.win||st.hideWin;
-  if(st.win){$("winTitle").textContent=`${NAMES[st.win]} wins!`;$("winWhy").textContent=st.why}
-  $("undoBtn").disabled=!st.hist.length;
-  $("endBtn").disabled=!!st.win;
-}
+/* ---------- state helpers ---------- */
+const FMQ=()=>(P.sets[0]||{q:[]}).q;
+const R=()=>P.rounds[S.r]||{q:'Pick questions for this game in Setup',mult:1,a:[]};
+function ensureRev(){const n=R().a.length;if(S.rev.length!==n)S.rev=Array(n).fill(0)}
+const leader=()=>S.scores[0]===S.scores[1]?-1:(S.scores[0]>S.scores[1]?0:1);
+function commit(dock=true){if(HOST)store.set('S',S);renderStage();if(dock)renderDock();sync();if(HOST)pushPhones()}
+function go(i){
+ if(i<0)return;
+ stopRest();
+ const reached=G.winAt>0&&Math.max(...S.scores)>=G.winAt;
+ if(G.showFmt&&i>=4&&i>S.r&&(reached||P.rounds[S.r]?.sd&&S.awarded>=0)){S.view='winner';snd('win');commit();return}
+ if(i>=P.rounds.length){S.view='winner';commit();return}
+ if(G.showFmt&&i===4&&S.r===3)toast('Nobody reached '+G.winAt+' — sudden death! Only the top answer counts.',4000);
+ Object.assign(S,{view:'round',r:i,rev:[],strikes:0,pot:0,awarded:-1,ctl:-1,armed:false,showQ:true});ensureRev();commit()}
+function reveal(i){const r=R(),a=r.a[i];if(!a)return;ensureRev();
+ if(S.rev[i]){if(S.rev[i]===1&&S.awarded<0)S.pot-=a.p*r.mult;S.rev[i]=0;commit();return}
+ const c=S.awarded<0;S.rev[i]=c?1:2;if(c)S.pot+=a.p*r.mult;snd('ding');commit()}
+let restT=null;
+function stopRest(){clearTimeout(restT);restT=null}
+function hideAll(){stopRest();ensureRev();const r=R();S.rev=S.rev.map((v,i)=>{if(v===1&&S.awarded<0)S.pot-=r.a[i].p*r.mult;return 0});commit()}
+function fmHideAll(){S.fm.cells.flat().forEach(c=>{c.sT=0;c.sP=0});S.fm.qi=-1;commit()}
+function rest(){if(restT){stopRest();renderDock();return}ensureRev();
+ const q=S.rev.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!q.length)return;
+ const step=()=>{const i=q.shift();if(i!=null&&!S.rev[i]){S.rev[i]=2;snd('ding')}restT=q.length?setTimeout(step,2000):null;commit()};step()}
+function fx(o){S.fx=Object.assign(o,{id:Date.now()})}
+function strike(){S.strikes=Math.min(3,S.strikes+1);fx({k:'x',n:S.strikes});snd('buzz');commit()}
+function faceX(){fx({k:'x',n:1});snd('buzz');commit()}
+function award(t){if(S.awarded===t)return;const had=S.scores[t];if(S.awarded>=0)S.scores[S.awarded]-=S.pot;S.scores[t]+=S.pot;S.awarded=t;S.ctl=t;snd('win');commit();
+ if(R().sd||(G.winAt>0&&had<G.winAt&&S.scores[t]>=G.winAt))celebrate(t)}
+function celebrate(t){fx({k:'fw',t});commit();snd('boom');
+ clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>{if(S.awarded===t){S.view='winner';snd('win');commit()}},5000)}
+function unaward(){if(S.awarded<0)return;S.scores[S.awarded]-=S.pot;S.awarded=-1;commit()}
+function arm(){S.armed=!S.armed;if(S.armed)S.ctl=-1;commit()}
+function buzzIn(t,name){S.armed=false;S.ctl=t;fx({k:'bz',t,name:name||upP(t)?.name||''});snd('bell');commit()}
+function setCtl(t){if(S.armed){buzzIn(t);return}S.ctl=S.ctl===t?-1:t;commit()}
 
-function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
-function snapshot(){st.hist.push(JSON.stringify({up:st.up,turn:st.turn,clue:st.clue,left:st.left,win:st.win,why:st.why}));if(st.hist.length>60)st.hist.shift()}
+/* Fast Money */
+const fmTotal=()=>S.fm.cells.flat().reduce((s,c)=>s+(c.sP?(+c.p||0):0),0);
+function fmToggle(p,i){const c=S.fm.cells[p][i];
+ if(c.sT){c.sT=0;c.sP=0;commit();return}
+ c.sT=1;S.fm.qi=i;snd('tick');commit();
+ setTimeout(()=>{const before=fmTotal();c.sP=1;snd(+c.p>0?'ding':'buzz');commit();
+  if(before<G.fmTarget&&fmTotal()>=G.fmTarget)setTimeout(()=>snd('win'),500)},900)}
+function stopT(){clearInterval(tick);tick=null;S.fm.run=false;commit()}
+function timerToggle(){
+ if(S.fm.run){stopT();return}
+ if(S.fm.time<=0)S.fm.time=G.fmT[S.fm.p];
+ S.fm.run=true;commit();
+ tick=setInterval(()=>{S.fm.time--;
+  if(S.fm.time<=0){S.fm.time=0;snd('buzz');stopT();return}
+  if(S.fm.time<=5)snd('tick');commit(false);const tb=$('#tBtn');if(tb)tb.textContent=`Stop timer (${S.fm.time}s)`},1000)}
+function setPlayer(p){if(S.fm.run)stopT();S.fm.p=p;S.fm.time=G.fmT[p];if(p===1)S.fm.hideP1=true;commit()}
 
-function endTurn(){st.turn=other(st.turn);st.clue=null;st.left=null}
+/* ---------- board rendering ---------- */
+const teamBox=t=>`<div class="team" id="t${t}"><span class="name"></span><b></b><span class="up"></span></div>`;
+function renderStage(){
+ const st=$('#stage'),v=S.view;
+ if(v==='title'){const col=t=>`<div class="tl"><h3>${esc(G.teams[t])}</h3><ol>${teamP(t).map(p=>`<li>${esc(p.name)}</li>`).join('')||'<li class="mt">No players yet</li>'}</ol></div>`,wait=(S.players||[]).filter(p=>p.team<0),qs=joinUrl&&!PHONE?qrSvg(joinUrl):'';
+  st.innerHTML=`<div class="splash ttl"><h1>${esc(G.title)}</h1><div class="tgrid">${col(0)}${qs?`<div class="qr"><div class="qrc">${qs}</div><b>Scan to join with your phone</b>${wait.length?`<div class="wq">Just joined: ${wait.map(p=>esc(p.name)).join(', ')}</div>`:''}</div>`:`<em class="vs2">vs</em>`}${col(1)}</div>${G.winAt>0?`<div class="sub">First to ${G.winAt} points wins</div>`:''}</div>`;stageKey='';fxCheck();return}
+ if(v==='winner'){const l=leader(),done=S.r>=P.rounds.length-1||(G.winAt>0&&Math.max(...S.scores)>=G.winAt)||(R().sd&&S.awarded>=0);st.innerHTML=`<div class="splash"><div class="sub">${done?'Final score':'Scoreboard'}</div><div class="big" style="color:var(--gold)">${l<0?'All tied up!':esc(G.teams[l])+(done?' win!':' lead')}</div><div class="sb">${[0,1].map(t=>`<div class="team${l===t?' ctl':''}"><span class="name">${esc(G.teams[t])}</span><b>${S.scores[t]}</b></div>`).join('')}</div></div>`;stageKey='';fxCheck();return}
+ const k=v+':'+(v==='round'?S.r+':'+R().a.length:'');
+ if(k!==stageKey){st.innerHTML=v==='round'?roundSkel():fmSkel();stageKey=k}
+ v==='round'?roundUpd():fmUpd();fxCheck()}
+function roundSkel(){
+ const a=R().a,sd=R().sd,n=sd?1:Math.max(4,a.length+a.length%2);
+ return `<div class="hud">${teamBox(0)}<div class="pot"><small id="rl"></small><b id="pot"></b></div>${teamBox(1)}</div>
+ <div class="q" id="q"></div>
+ <div class="grid${sd?' sd':''}" style="grid-template-rows:${sd?'minmax(0,1fr)':`repeat(${n/2},minmax(0,1fr))`}">${Array.from({length:n},(_,i)=>`<div class="slot${i<a.length?'':' empty'}" id="s${i}"><div class="in"><div class="f front">${i<a.length?`<span class="num">${i+1}</span>`:''}</div><div class="f back"><span class="ans"></span><b class="pts"></b></div></div></div>`).join('')}</div>
+ <div class="strk" id="strk"></div>`}
+function roundUpd(){
+ const r=R();ensureRev();
+ [0,1].forEach(t=>{const e=$('#t'+t);e.querySelector('.up').textContent=upP(t)?'Face-off: '+upP(t).name:'';e.querySelector('.name').textContent=G.teams[t];e.querySelector('b').textContent=S.scores[t];e.classList.toggle('ctl',S.ctl===t);e.classList.toggle('won',S.awarded===t)});
+ $('#rl').textContent=r.sd?'Sudden death · Triple':(r.g?r.g+' · ':'')+`Round ${r.n||S.r+1}`+(r.mult>1?(r.mult===2?' · Double':r.mult===3?' · Triple':` · ×${r.mult}`):'');
+ $('#pot').textContent=S.pot;
+ $('#q').textContent=S.showQ?r.q:'';
+ r.a.forEach((a,i)=>{const s=$('#s'+i);if(!s)return;s.querySelector('.ans').textContent=a.t;s.querySelector('.pts').textContent=a.p;s.classList.toggle('on',!!S.rev[i])});
+ $('#strk').innerHTML=[0,1,2].map(i=>`<i class="${i<S.strikes?'on':''}">X</i>`).join('')}
+function fmSkel(){
+ return `<div class="fmhd"><span id="fmTeam"></span><span id="fmGoal"></span></div>
+ <div class="fm">${[0,1].map(p=>`<div class="fcol">${[0,1,2,3,4].map(i=>`<div class="fc" id="c${p}${i}"><span class="t"></span><b class="p"></b></div>`).join('')}</div>`).join('')}</div>
+ <div class="fmft"><div class="timer" id="tm"></div><div class="total">Total <b id="tot"></b></div></div>
+ <div class="banner" id="ban">Winner!</div>`}
+function fmUpd(){
+ const f=S.fm,t=f.team>=0?f.team:leader(),tot=fmTotal();
+ const sq=f.showQ&&f.qi>=0&&FMQ()[f.qi];$('#fmTeam').textContent=sq?FMQ()[f.qi].q:'Fast Money'+(t>=0?' · '+G.teams[t]:'');
+ $('#fmGoal').textContent='Goal '+G.fmTarget;
+ [0,1].forEach(p=>f.cells[p].forEach((c,i)=>{const e=$('#c'+p+i),hid=p===0&&f.hideP1;
+  e.querySelector('.t').textContent=c.sT&&!hid?(c.t||'—'):'';
+  e.querySelector('.p').textContent=c.sP&&!hid?(+c.p||0):'';
+  e.classList.toggle('lit',!!c.sT&&!hid)}));
+ const tm=$('#tm');tm.innerHTML=`${f.time}<small>Player ${f.p+1}</small>`;tm.classList.toggle('idle',!f.run);tm.classList.toggle('low',f.run&&f.time<=5);
+ $('#tot').textContent=tot;$('#ban').classList.toggle('show',tot>=G.fmTarget)}
+function fxCheck(){
+ const f=S.fx;if(!f||f.id===lastFx||Date.now()-f.id>2500)return;lastFx=f.id;
+ const ov=$('#ov');
+ ov.innerHTML=f.k==='x'?`<div class="xs n${f.n}">${'<span>X</span>'.repeat(f.n)}</div>`:`<div class="bz">${f.k==='bz'&&f.name?`${esc(f.name)}!<small>${esc(G.teams[f.t])}</small>`:esc(G.teams[f.t])+(f.k==='fw'?' win!':'!')}</div>`;
+ ov.classList.add('show');clearTimeout(fxCheck.t);fxCheck.t=setTimeout(()=>ov.classList.remove('show'),f.k==='x'?1700:f.k==='fw'?5000:1600);
+ if(f.k==='fw')fireworks(5000)}
+function fireworks(ms){const cv=$('#fw');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const dpr=Math.min(2,devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,x=cv.getContext('2d');cv.hidden=false;
+ const cols=['#ffc21a','#ff3b3b','#ffffff','#4da3ff','#7dff9b','#ff7ad9'],ps=[],rk=[],t0=performance.now();let last=0;
+ const burst=(bx,by)=>{const c=cols[Math.random()*cols.length|0],n=70+Math.random()*40|0;for(let i=0;i<n;i++){const a=Math.PI*2*i/n,s=(2+Math.random()*4)*dpr;ps.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}};
+ const frame=now=>{const el=now-t0;
+  if(el<ms&&now-last>260){last=now;rk.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H/55)*(0.75+Math.random()*.35),ty:H*(.15+Math.random()*.35)})}
+  x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  for(let i=rk.length-1;i>=0;i--){const r=rk[i];r.y+=r.vy;x.fillStyle='#ffe9a8';x.fillRect(r.x-2*dpr,r.y,4*dpr,10*dpr);if(r.y<=r.ty){burst(r.x,r.y);rk.splice(i,1)}}
+  for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06*dpr;p.vx*=.985;p.vy*=.985;p.l-=.012;if(p.l<=0){ps.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.4*dpr,0,7);x.fill()}
+  x.globalAlpha=1;
+  if(el<ms+1800)requestAnimationFrame(frame);else{x.clearRect(0,0,W,H);cv.hidden=true}};
+ requestAnimationFrame(frame)}
 
-function reveal(i){
-  if(st.up[i]||st.win)return;
-  snapshot();
-  st.up[i]=true;st.hideWin=false;
-  const k=deal.key[i],me=st.turn;
-  if(k==="sin"){st.win=other(me);st.why=`${NAMES[me]} found the assassin (${deal.words[i].toUpperCase()}).`}
-  else if(remaining("red")===0){st.win="red";st.why="Red found all their agents."}
-  else if(remaining("blue")===0){st.win="blue";st.why="Blue found all their agents."}
-  else if(k!==me){endTurn()}
-  else if(st.left!==null&&st.left!==Infinity){st.left--;if(st.left<=0)endTurn()}
-  save();render();
-}
+/* ---------- host dock ---------- */
+function renderDock(){
+ if(!HOST)return;
+ const views=[['title','Title'],['round','Rounds'],['winner','Scoreboard'],['fm','Fast Money']];
+ let h=`<div class="grp">${views.map(([v,l])=>`<button class="b${S.view===v?' on':''}" data-a="view" data-v="${v}">${l}</button>`).join('')}<button class="b" data-a="setup">Setup</button></div>`;
+ if(S.view==='title')h+=playersDock();
+ if(S.view==='round'){const r=R();ensureRev();
+  h+=`<div class="grp"><button class="b" data-a="prev" aria-label="Previous round">◀</button><select class="sc" id="rPick" style="width:min(340px,60vw)" aria-label="Jump to round">${P.rounds.map((x,i)=>`<option value="${i}"${i===S.r?' selected':''}>${x.sd?'SD':x.n||i+1}. ${esc(x.q.length>44?x.q.slice(0,42)+'…':x.q)}${x.mult>1?' ×'+x.mult:''}</option>`).join('')}</select><span class="lbl">of ${P.rounds.length}${r.mult>1?' · ×'+r.mult:''}</span><button class="b" data-a="next" aria-label="Next round">▶</button><button class="b${S.showQ?' on':''}" data-a="q">Question</button></div>
+  <div class="grp"><span class="lbl">Face-off</span><button class="b${S.armed?' on':''}" data-a="arm">${S.armed?'Disarm':'Arm buzzers'}</button>${S.armed?`<span class="armed">Waiting… ${esc(keyName(G.keys[0]))} / ${esc(keyName(G.keys[1]))}</span>`:''}<span class="lbl">Control</span>${[0,1].map(t=>`<button class="b${S.ctl===t?' on':''}" data-a="ctl" data-v="${t}">${esc(G.teams[t])}</button>`).join('')}</div>${(S.players||[]).some(p=>p.team>=0)?`<div class="grp"><span class="lbl">Up: ${esc(upP(0)?.name||'—')} vs ${esc(upP(1)?.name||'—')}</span>${[0,1].map(t=>`<button class="b sm" data-a="adj" data-v="${t}" title="Skip to the next ${esc(G.teams[t])} player">Next ${esc(cut(G.teams[t]))}</button>`).join('')}</div>`:''}
+  ${key?`<div class="card" style="--rows:${Math.ceil(r.a.length/2)}">${r.a.map((a,i)=>`<button class="b ab${S.rev[i]?' on':''}" data-a="rev" data-v="${i}"><span class="A">${i+1}</span><span>${esc(a.t)}</span><span class="A">${a.p}</span></button>`).join('')}</div>`:`<div class="grp"><span class="lbl">Reveal</span>${r.a.map((a,i)=>`<button class="b${S.rev[i]?' on':''}" data-a="rev" data-v="${i}">${i+1}</button>`).join('')}</div>`}<div class="grp"><button class="b${restT?' on':''}" data-a="rest">${restT?'Stop revealing':'Reveal rest'}</button><button class="b" data-a="hideall"${S.rev.some(Boolean)?'':' disabled'}>Hide all</button></div>
+  <div class="grp"><button class="b red" data-a="strike">Strike ✕ ${S.strikes}/3</button><button class="b" data-a="unx"${S.strikes?'':' disabled'}>Undo strike</button><button class="b red" data-a="facex" title="Wrong face-off or steal answer: shows one X, doesn't count as a strike">Face-off ✕ (no strike)</button></div>
+  <div class="grp"><span class="lbl">Pot ${S.pot} to</span>${[0,1].map(t=>`<button class="b${S.awarded===t?' on':''}" data-a="award" data-v="${t}">${esc(G.teams[t])}</button>`).join('')}${S.awarded>=0?'<button class="b" data-a="unaward">Undo</button>':''}</div>`}
+ if(S.view==='fm'){const f=S.fm,p=f.p;
+  h+=`<div class="grp">${[0,1].map(i=>`<button class="b${p===i?' on':''}" data-a="pl" data-v="${i}">Player ${i+1}</button>`).join('')}
+  <button class="b gold" id="tBtn" data-a="timer">${f.run?'Stop':'Start'} timer (${f.time}s)</button><button class="b" data-a="treset">Reset timer</button>
+  <button class="b${f.hideP1?' on':''}" data-a="hide1">Hide player 1</button><button class="b red" data-a="dup">Duplicate buzz</button><button class="b${f.showQ?' on':''}" data-a="fmq" title="Show each question on the TV as you reveal its answer">Question on TV</button>
+  <span class="lbl">Team</span><select class="sc" style="width:auto" id="fmT"><option value="-1">Leader</option>${[0,1].map(t=>`<option value="${t}"${f.team===t?' selected':''}>${esc(G.teams[t])}</option>`).join('')}</select><button class="b" data-a="fmhide">Hide all</button><button class="b" data-a="fmreset">Clear Fast Money</button></div>
+  <div class="fmrows">${[0,1,2,3,4].map(i=>{const q=FMQ()[i]||{q:'(no question)',a:[]},c=f.cells[p][i];
+   return `<div class="fr"><span class="fq">${i+1}. ${esc(q.q)}</span>
+   <input class="ft" data-i="${i}" value="${esc(c.t)}" placeholder="What player ${p+1} said" aria-label="Answer ${i+1}">
+   <select class="fs" data-i="${i}" aria-label="Match ${i+1}"><option value="-2">Pick match…</option>${q.a.map((a,j)=>`<option value="${j}"${c.m===j?' selected':''}>#${j+1} · ${a.p} pts${key?' · '+esc(a.t):''}</option>`).join('')}<option value="-1"${c.m===-1?' selected':''}>No match · 0</option></select>
+   <input class="fp" type="number" data-i="${i}" value="${+c.p||0}" aria-label="Points ${i+1}">
+   <button class="b${c.sT?' on':''}" data-a="frev" data-v="${i}">${c.sT?'Hide':'Reveal'}</button></div>`}).join('')}</div>`}
+ h+=`<div class="grp"><span class="lbl">Scores</span>${[0,1].map(t=>`<input class="sc" type="number" data-t="${t}" value="${S.scores[t]}" aria-label="${esc(G.teams[t])} score">`).join('')}
+ <button class="b${key?' on':''}" data-a="key" title="Turn off if the laptop screen is mirrored on the TV">Show answers</button><button class="b${mute?'':' on'}" data-a="snd">Sound</button>
+ <button class="b" data-a="tv">Open TV window</button><button class="b" data-a="fs">Fullscreen</button><button class="b" data-a="hide">Hide (H)</button></div>`;
+ const kn=$('#kName'),kv=kn?kn.value:'',kf=kn&&document.activeElement===kn;
+ $('#dock').innerHTML=h;
+ const k2=$('#kName');if(k2){k2.value=kv;if(kf){k2.focus();k2.setSelectionRange(kv.length,kv.length)}}}
 
-$("board").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)reveal(+c.dataset.i)});
-$("endBtn").onclick=()=>{if(st.win)return;snapshot();endTurn();save();render()};
-$("undoBtn").onclick=()=>{const h=st.hist.pop();if(!h)return;Object.assign(st,JSON.parse(h));st.hideWin=false;save();render()};
-function newGame(){spy=false;$("spyGate").hidden=true;start(newCode());forSpy=true;showShare()}
-$("newBtn").onclick=newGame;
-function setTV(on){document.body.classList.toggle("tv",on);$("tvBtn").setAttribute("aria-pressed",on);$("tvBtn").textContent=on?"Exit TV mode":"TV mode";setLS("ws:tv",on)}
-$("tvBtn").onclick=()=>{const on=!document.body.classList.contains("tv");setTV(on);
-  try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
-if(getLS("ws:tv")&&!/-spy$/.test(location.hash))setTV(true);
-$("winNew").onclick=newGame;
-$("winSee").onclick=()=>{st.hideWin=true;render()};
-function askKey(){
-  if(me){spy=true;render();return}
-  $("reqNum").textContent=myReq;$("unlockErr").textContent="";$("unlockIn").value="";
-  setSeg("req",reqTeam);$("shareBox").hidden=true;$("spyGate").hidden=false;
-}
-function setSeg(p,t){$(p+"Red").setAttribute("aria-pressed",t==="red");$(p+"Blue").setAttribute("aria-pressed",t==="blue")}
-$("spyBtn").onclick=()=>{if(spy){spy=false;render()}else askKey()};
-$("spyNo").onclick=()=>{$("spyGate").hidden=true};
-$("reqRed").onclick=()=>{reqTeam="red";setSeg("req",reqTeam)};
-$("reqBlue").onclick=()=>{reqTeam="blue";setSeg("req",reqTeam)};
-$("unlockForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const v=+$("unlockIn").value.trim();
-  if(v===unlockFor(code,myReq,reqTeam)){
-    me={team:reqTeam,name:$("reqName").value.trim().slice(0,24)};setLS("ws:me:"+code,me);
-    $("spyGate").hidden=true;spy=true;render();
-  }else $("unlockErr").textContent="That code doesn't match. Check your team and number with the host.";
-});
-function openApprove(){
-  apForce=false;$("apWarn").textContent="";$("apCode").hidden=true;$("apSay").textContent="";$("apGo").textContent="Get unlock code";
-  setSeg("ap",apTeam);renderApList();$("approveBox").hidden=false;$("apNum").focus();
-}
-function renderApList(){
-  $("apList").innerHTML=st.approved.map((a,i)=>`<li><i style="background:var(--${a.team})"></i><span>${NAMES[a.team]}: ${esc(a.name||"no name")} · #${a.req}</span><button type="button" data-rm="${i}">Remove</button></li>`).join("");
-}
-$("apList").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;st.approved.splice(+b.dataset.rm,1);save();renderApList();render()});
-$("approveBtn").onclick=openApprove;
-$("shareApprove").onclick=()=>{$("shareBox").hidden=true;openApprove()};
-$("apClose").onclick=()=>{$("approveBox").hidden=true};
-$("apRed").onclick=()=>{apTeam="red";apForce=false;$("apGo").textContent="Get unlock code";$("apWarn").textContent="";setSeg("ap",apTeam)};
-$("apBlue").onclick=()=>{apTeam="blue";apForce=false;$("apGo").textContent="Get unlock code";$("apWarn").textContent="";setSeg("ap",apTeam)};
-$("approveForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const n=$("apNum").value.trim(),name=$("apName").value.trim().slice(0,24);
-  $("apCode").hidden=true;$("apSay").textContent="";
-  if(!/^\d{4}$/.test(n)){$("apWarn").textContent="Enter the 4-digit number from their phone.";return}
-  const req=+n,same=st.approved.find(a=>a.req===req&&a.team===apTeam);
-  const others=st.approved.filter(a=>a.team===apTeam&&a.req!==req);
-  if(!same&&others.length&&!apForce){
-    apForce=true;$("apGo").textContent="Approve anyway";
-    $("apWarn").textContent=`${NAMES[apTeam]} already has a spymaster (${others.map(a=>a.name||"#"+a.req).join(", ")}). If you weren't expecting a second one, don't approve.`;
-    return;
-  }
-  if(!same)st.approved.push({team:apTeam,name,req});
-  else if(name)same.name=name;
-  save();render();renderApList();
-  apForce=false;$("apGo").textContent="Get unlock code";$("apWarn").textContent="";
-  $("apCode").textContent=unlockFor(code,req,apTeam);$("apCode").hidden=false;
-  $("apSay").textContent=`Read this code to ${name||"them"}. It only works on their phone, for ${NAMES[apTeam]}.`;
-  $("apNum").value="";$("apName").value="";
-});
-$("clueNum").innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<option value="${n}">${n}</option>`).join("")+`<option value="inf">∞</option>`;
-$("clueForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  if(st.win)return;
-  if(st.clue){st.clue=null;st.left=null;render();$("clueWord").focus();return}
-  const w=$("clueWord").value.trim().toUpperCase();
-  if(!w){$("clueWord").focus();return}
-  if(deal.words.some((x,i)=>!st.up[i]&&x.toUpperCase()===w)){$("clueWord").value="";$("clueWord").placeholder="That word is on the board!";return}
-  const n=$("clueNum").value;
-  st.clue={w,n};st.left=n==="inf"||n==="0"?Infinity:+n+1;
-  $("clueWord").value="";$("clueWord").placeholder="Spymaster's clue word";
-  save();render();
-});
-$("joinForm").addEventListener("submit",e=>{e.preventDefault();const c=clean($("joinIn").value).replace(/-spy$/,"");if(c){$("joinIn").value="";spy=false;start(c)}});
-$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(code);$("copyBtn").textContent="Copied"}catch(e){$("copyBtn").textContent="Read it out"}setTimeout(()=>$("copyBtn").textContent="Copy code",1500)};
-const APP="https://claude.ai/artifact/1PUMu8TPt8ibTFfNdF13R4";
-function baseUrl(){let framed=true;try{framed=window.top!==window}catch(e){}return(!framed&&/^https?:$/.test(location.protocol))?location.origin+location.pathname:APP}
-let forSpy=true;
-function gameUrl(){return baseUrl()+"#"+code+(forSpy?"-spy":"")}
-function drawQR(text){
-  const box=$("qr");
-  if(typeof qrcode!=="function"){box.textContent="QR unavailable";return}
-  const q=qrcode(0,"M");q.addData(text);q.make();
-  const n=q.getModuleCount(),m=2;let d="";
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
-  box.innerHTML=`<svg viewBox="0 0 ${n+m*2} ${n+m*2}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
-}
-function showShare(){
-  const f=deal.first,o=f==="red"?"blue":"red";
-  $("firstLine").textContent=`${NAMES[f]} goes first with 9 cards; ${NAMES[o]} has 8.`;
-  const u=gameUrl();drawQR(u);$("shareLink").textContent=u;
-  $("forSpy").setAttribute("aria-pressed",forSpy);$("forPlay").setAttribute("aria-pressed",!forSpy);
-  $("shareNote").textContent=forSpy?`Spymasters: scan with your phone camera to open game ${code}. Your phone shows a number. Read it to the host, who approves you and gives you an unlock code.`:`Anyone else: scan to follow game ${code} on your own phone. No key is shown.`;
-  $("shareBox").hidden=false;
-}
-$("shareBtn").onclick=()=>{forSpy=true;showShare()};
-$("forSpy").onclick=()=>{forSpy=true;showShare()};
-$("forPlay").onclick=()=>{forSpy=false;showShare()};
-$("shareClose").onclick=()=>{$("shareBox").hidden=true};
-$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(gameUrl());$("copyLink").textContent="Copied"}catch(e){$("copyLink").textContent="Copy the text above"}setTimeout(()=>$("copyLink").textContent="Copy link",1500)};
-function fromHash(){
-  let c=clean(location.hash.slice(1));const wantSpy=/-spy$/.test(c);
-  if(wantSpy)c=c.replace(/-spy$/,"");
-  return{c,wantSpy};
-}
-addEventListener("hashchange",()=>{const{c,wantSpy}=fromHash();if(c&&c!==code){spy=false;$("shareBox").hidden=true;start(c)}if(c&&wantSpy&&!spy)askKey()});
+/* ---------- TV window sync ---------- */
+function sync(){if(HOST&&tv&&!tv.closed){try{tv.postMessage({feud:1,G:Object.assign({},G,{lib:[],game:null}),P,S,join:joinUrl},'*')}catch(e){}}}
+function openTV(){
+ let framed=true;try{framed=window.self!==window.top}catch(e){}
+ if(framed){toast('Two-screen mode only works from the downloaded game file. Open family-feud.html in Chrome, then click Open TV window.',7000);return}
+ try{tv=window.open(location.href.split('#')[0]+'#board','feudtv','width=1280,height=720')}catch(e){tv=null}
+ if(!tv)toast('This page can’t open a second window here. Use the downloaded game file for two-screen mode.',5000);
+ else{setTimeout(sync,600);toast('Drag the new window to the TV, click it and press F for fullscreen.',5000)}}
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)}
+function fullscreen(){try{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>toast('Use your browser’s fullscreen instead (F11)'))}catch(e){toast('Use your browser’s fullscreen instead (F11)')}}
 
-{const{c,wantSpy}=fromHash();
- if(c){start(c);if(wantSpy)askKey()}
- else newGame();}
+/* ---------- keys ---------- */
+function hostKey(e){
+ const k=(e.key||'').toLowerCase(),code=e.code;
+ if(S.armed&&S.view==='round'&&(code===G.keys[0]||code===G.keys[1])){buzzIn(code===G.keys[0]?0:1);return true}
+ if(k==='h'){const d=$('#dock');d.classList.toggle('hidden');if(d.classList.contains('hidden'))toast('Press H to bring the controls back');return true}
+ if(k==='f'){fullscreen();return true}
+ if(k==='k'){key=!key;store.set('key',key);renderDock();return true}
+ if(S.view==='round'){
+  if(/^[1-8]$/.test(k))reveal(+k-1);else if(k==='x')strike();else if(k==='u'){if(S.strikes>0){S.strikes--;commit()}}else if(k==='z')faceX();else if(k==='b')arm();
+  else if(k==='n')go(S.r+1);else if(k==='p')go(S.r-1);else if(k==='q'){S.showQ=!S.showQ;commit()}
+  else if(e.key==='ArrowLeft')award(0);else if(e.key==='ArrowRight')award(1);else if(k==='r')rest();else if(k==='a')hideAll();else return false;return true}
+ if(S.view==='fm'){if(/^[1-5]$/.test(k))fmToggle(S.fm.p,+k-1);else if(k==='t')timerToggle();else if(k==='d')snd('dbl');else return false;return true}
+ if(k==='n'){S.view==='title'?go(0):go(S.r+1);return true}
+ return false}
+document.addEventListener('keydown',e=>{
+ if(PHONE)return;
+ const isBuzz=G.keys&&(e.code===G.keys[0]||e.code===G.keys[1]);
+ if(isBuzz&&!e.repeat){
+  if(BOARD){if(window.opener)try{opener.postMessage({feud:1,key:{key:e.key,code:e.code}},'*')}catch(x){}return}
+  if($('#setup').hidden&&S.armed&&S.view==='round'){e.preventDefault();buzzIn(e.code===G.keys[0]?0:1);return}}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(BOARD){if(e.key.toLowerCase()==='f'){fullscreen();return}
+  if(window.opener)try{opener.postMessage({feud:1,key:{key:e.key,code:e.code}},'*')}catch(x){}e.preventDefault();return}
+ if(!$('#setup').hidden)return;
+ if(hostKey(e))e.preventDefault()});
+window.addEventListener('message',e=>{const d=e.data;if(!d||!d.feud)return;
+ if(BOARD&&d.S){G=d.G;P=d.P;S=d.S;joinUrl=d.join||'';renderStage();return}
+ if(!BOARD&&d.hello){tv=e.source;sync();return}
+ if(!BOARD&&d.key&&$('#setup').hidden)hostKey(d.key)});
+
+/* ---------- dock events ---------- */
+$('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=+b.dataset.v;
+ ({view(){const w=b.dataset.v;if(w==='round'&&S.view!=='round'){S.view='round';ensureRev()}else S.view=w;if(w==='fm'){if(S.fm.time==null)S.fm=newFM();S.fm.set=0}commit()},
+  setup:openSetup,prev:()=>go(S.r-1),next:()=>go(S.r+1),q(){S.showQ=!S.showQ;commit()},arm,ctl:()=>setCtl(v),
+  rev:()=>reveal(v),rest,strike,facex:faceX,unx(){if(S.strikes>0){S.strikes--;commit()}},award:()=>award(v),unaward,
+  pl:()=>setPlayer(v),timer:timerToggle,treset(){if(S.fm.run)stopT();S.fm.time=G.fmT[S.fm.p];commit()},
+  hide1(){S.fm.hideP1=!S.fm.hideP1;commit()},dup:()=>snd('dbl'),pteam:()=>movePlayer(b.dataset.id,v),pup:()=>upPlayer(b.dataset.id),pdel:()=>delPlayer(b.dataset.id),kadd:()=>addKeyPlayer(v),adj(){S.adj=S.adj||[0,0];S.adj[v]=(S.adj[v]||0)+1;commit()},hideall:hideAll,fmhide:fmHideAll,fmq(){S.fm.showQ=!S.fm.showQ;commit()},frev:()=>fmToggle(S.fm.p,v),
+  fmreset(){if(S.fm.run)stopT();S.fm=Object.assign(newFM(),{team:S.fm.team});commit()},
+  key(){key=!key;store.set('key',key);renderDock()},snd(){mute=!mute;renderDock()},tv:openTV,fs:fullscreen,
+  hide(){$('#dock').classList.add('hidden');toast('Press H to bring the controls back')}})[a]?.()});
+$('#dock').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;
+ if(t.classList.contains('ft')){S.fm.cells[S.fm.p][i].t=t.value;commit(false)}});
+$('#dock').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i,c=S.fm.cells[S.fm.p]?.[i];
+ if(t.classList.contains('fs')){c.m=+t.value;const a=FMQ()[i]?.a[c.m];c.p=a?a.p:0;if(a&&!c.t)c.t=a.t;commit()}
+ else if(t.classList.contains('fp')){c.p=+t.value||0;commit()}
+ else if(t.id==='rPick'){go(+t.value)}
+ else if(t.id==='fmSet'){if(S.fm.run)stopT();S.fm=Object.assign(newFM(),{team:S.fm.team,set:+t.value});commit()}
+ else if(t.id==='fmT'){S.fm.team=+t.value;commit()}
+ else if(t.dataset.t){S.scores[+t.dataset.t]=+t.value||0;commit()}});
+
+/* ---------- setup: library + game builder ---------- */
+let tmpKeys=[...G.keys],edit=null,delArm=false;
+const tags=()=>[...new Set(G.lib.map(x=>x.tag).filter(Boolean))];
+const short=s=>s.length>80?s.slice(0,78)+'…':s;
+function renderSetup(){renderGame();renderLib()}
+function pickRow(id,i,k,mult){const it=byId(id);
+ return `<li data-i="${i}" data-k="${k}"><span class="pn">${i+1}</span><span class="pq">${esc(it?short(it.q):'(deleted question)')}</span>${k==='r'&&G.showFmt?`<span class="lbl" style="min-width:7.5em;text-align:right">${fmtLabel(i)}</span>`:''}${k==='r'&&!G.showFmt?`<select class="pm" aria-label="Points for round ${i+1}">${[1,2,3].map(m=>`<option value="${m}"${m===mult?' selected':''}>${['','Single','Double','Triple'][m]}</option>`).join('')}</select>`:''}<button class="ib" data-p="up" aria-label="Move up">↑</button><button class="ib" data-p="dn" aria-label="Move down">↓</button>${it?'<button class="ib" data-p="ed" aria-label="Edit question">✎</button>':''}<button class="ib x" data-p="rm" aria-label="Remove from game">✕</button></li>`}
+function renderGame(){const g=G.game;
+ $('#gR').innerHTML=g.rounds.length?g.rounds.map((r,i)=>pickRow(r.id,i,'r',r.mult||1)).join(''):'<li class="none">No rounds yet. Use “+ Round” in the library, or load a ready-made game.</li>';
+ $('#gF').innerHTML=g.fm.length?g.fm.map((id,i)=>pickRow(id,i,'f')).join(''):'<li class="none">No Fast Money questions yet. Use “+ Fast” in the library.</li>';
+ $('#rCount').textContent=G.showFmt?`${Math.min(4,g.rounds.length)} of 4 rounds${g.rounds.length>4?' + sudden death':' · add a 5th for sudden death'}`:g.rounds.length+' round'+(g.rounds.length===1?'':'s');
+ $('#fCount').textContent=g.fm.length+' of 5';
+ const t=tags(),pv=$('#preset').value;$('#preset').innerHTML=t.map(x=>`<option${x===pv?' selected':''}>${esc(x)}</option>`).join('')||'<option value="">No groups yet</option>'}
+function libRow(it){const ri=G.game.rounds.findIndex(r=>r.id===it.id),fi=G.game.fm.indexOf(it.id);
+ return `<div class="it" data-id="${it.id}"><div class="iq"><b>${esc(it.q)}</b><small>${it.tag?esc(it.tag)+' · ':''}${it.kind==='f'?'Fast Money · ':''}${it.a.length} answers: ${esc(it.a.slice(0,4).map(a=>a.t+' '+a.p).join(', '))}${it.a.length>4?'…':''}</small>${ri>=0?`<em>Round ${ri+1}</em>`:''}${fi>=0?`<em>Fast Money ${fi+1}</em>`:''}</div>
+ <div class="ibs"><button class="b sm" data-l="r"${ri>=0?' disabled':''}>+ Round</button><button class="b sm" data-l="f"${fi>=0||G.game.fm.length>=5?' disabled':''}>+ Fast</button><button class="b sm" data-l="e">Edit</button></div></div>`}
+function renderLib(){const s=$('#lSearch').value.trim().toLowerCase(),tg=$('#lTag').value,t=tags();
+ $('#lTag').innerHTML=`<option value="">All groups</option>`+t.map(x=>`<option${x===tg?' selected':''}>${esc(x)}</option>`).join('');
+ const list=G.lib.filter(it=>(!tg||it.tag===tg)&&(!s||(it.q+' '+it.a.map(a=>a.t).join(' ')).toLowerCase().includes(s)));
+ $('#libCount').textContent=`${list.length===G.lib.length?'':list.length+' of '}${G.lib.length} questions`;
+ $('#lib').innerHTML=list.length?list.map(libRow).join(''):'<div class="none">Nothing matches. Try another search, or add a new question.</div>'}
+function openSetup(){
+ $('#gTitle').value=G.title;$('#gT0').value=G.teams[0];$('#gT1').value=G.teams[1];
+ $('#gShow').checked=!!G.showFmt;$('#gTarget').value=G.fmTarget;$('#gWin').value=G.winAt;$('#gF0').value=G.fmT[0];$('#gF1').value=G.fmT[1];
+ tmpKeys=[...G.keys];$('#gK0').value=keyName(tmpKeys[0]);$('#gK1').value=keyName(tmpKeys[1]);
+ renderSetup();$('#setup').hidden=false}
+function closeSetup(fresh){
+ Object.assign(G,{title:$('#gTitle').value.trim()||'Family Feud Night',teams:[$('#gT0').value.trim()||'Team 1',$('#gT1').value.trim()||'Team 2'],keys:[...tmpKeys],fmTarget:+$('#gTarget').value||200,winAt:Math.max(0,+$('#gWin').value||0),fmT:[+$('#gF0').value||20,+$('#gF1').value||25]});
+ saveG();const before=R().q;P=buildP();
+ if(fresh)S=Object.assign(newS(),{players:S.players||[]});else{S.r=Math.min(S.r,Math.max(0,P.rounds.length-1));if(R().q!==before){S.rev=[];S.pot=0;S.awarded=-1;S.strikes=0}ensureRev()}
+ stageKey='';closeDlg();$('#setup').hidden=true;commit()}
+function addTo(k,id){const g=G.game;
+ if(k==='r'){if(!g.rounds.some(r=>r.id===id))g.rounds.push({id,mult:1})}
+ else{if(g.fm.length>=5){toast('Fast Money already has 5 questions');return}if(!g.fm.includes(id))g.fm.push(id)}
+ saveG();renderSetup()}
+$('#gamePane').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const li=b.closest('li'),i=+li.dataset.i,k=li.dataset.k,arr=k==='r'?G.game.rounds:G.game.fm,p=b.dataset.p;
+ if(p==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+ else if(p==='dn'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+ else if(p==='rm')arr.splice(i,1);
+ else if(p==='ed'){openEdit(k==='r'?arr[i].id:arr[i]);return}
+ saveG();renderSetup()});
+$('#gamePane').addEventListener('change',e=>{if(!e.target.classList.contains('pm'))return;G.game.rounds[+e.target.closest('li').dataset.i].mult=+e.target.value;saveG()});
+$('#bPreset').onclick=()=>{const t=$('#preset').value;if(!t)return;G.game=fillShow(presetGame(G.lib,t),G.lib);saveG();renderSetup();toast(`Loaded ${t}: ${G.game.rounds.length} rounds, ${G.game.fm.length} Fast Money`)};
+$('#gShow').onchange=e=>{G.showFmt=e.target.checked;if(G.showFmt)G.game=fillShow(G.game,G.lib);saveG();renderGame();renderLib()};
+$('#bClear').onclick=()=>{G.game={rounds:[],fm:[]};saveG();renderSetup()};
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;const id=b.closest('.it').dataset.id;
+ b.dataset.l==='e'?openEdit(id):addTo(b.dataset.l,id)});
+$('#lSearch').addEventListener('input',renderLib);
+$('#lTag').addEventListener('change',renderLib);
+$('#bAdd').onclick=()=>openEdit('');
+$('#bImport').onclick=openImport;
+[0,1].forEach(t=>$('#gK'+t).addEventListener('keydown',e=>{if(e.key==='Tab')return;e.preventDefault();tmpKeys[t]=e.code;e.target.value=keyName(e.code)}));
+$('#bNew').onclick=()=>closeSetup(true);
+$('#bKeep').onclick=()=>closeSetup(false);
+
+/* question editor */
+const aRow=a=>`<div class="ar"><input class="at" value="${esc(a.t)}" placeholder="Answer" aria-label="Answer"><input class="ap" type="number" min="0" inputmode="numeric" value="${a.p===''?'':+a.p}" placeholder="Pts" aria-label="Points"><button class="ib x" data-ax aria-label="Remove answer">✕</button></div>`;
+function openEdit(id){const it=id?byId(id):{q:'',a:[],tag:$('#lTag').value||'',kind:'r'};if(!it)return;edit={id};delArm=false;
+ const rows=it.a.length?it.a:Array.from({length:5},()=>({t:'',p:''}));
+ $('#dlgBox').innerHTML=`<h3>${id?'Edit question':'New question'}</h3>
+ <label class="fl">Question<textarea id="eQ" rows="2">${esc(it.q)}</textarea></label>
+ <div class="row"><label>Group<input id="eTag" list="tagList" value="${esc(it.tag)}" placeholder="e.g. Christmas 2026"></label>
+  <label>Best used for<select id="eKind"><option value="r"${it.kind!=='f'?' selected':''}>Main round</option><option value="f"${it.kind==='f'?' selected':''}>Fast Money</option></select></label></div>
+ <datalist id="tagList">${tags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <div class="ah"><span>Answer</span><span>Points</span></div>
+ <div id="eA">${rows.map(aRow).join('')}</div>
+ <div class="row" style="align-items:center"><button class="b" id="eAdd">+ Add answer</button><span class="lbl" id="eSum"></span></div>
+ <p class="lbl">Answers are sorted by points when you save. Press Enter to jump to the next answer.</p>
+ <div class="row"><button class="b gold" id="eSave">Save</button>${id?'':'<button class="b" id="eSaveR">Save and add as a round</button>'}<button class="b" id="eCancel">Cancel</button>${id?'<button class="b red" id="eDel">Delete</button>':''}</div>`;
+ $('#dlg').hidden=false;sumA();$('#eQ').focus()}
+function sumA(){const rows=[...document.querySelectorAll('#eA .ar')],tot=rows.reduce((s,r)=>s+(+r.querySelector('.ap').value||0),0),n=rows.filter(r=>r.querySelector('.at').value.trim()).length;
+ const s=$('#eSum');if(s)s.textContent=`${n} answer${n===1?'':'s'} · ${tot} points${n>8?' · main rounds show the top 8':''}`}
+function addARow(){const box=$('#eA');if(box.children.length>=12){toast('12 answers is the limit');return null}box.insertAdjacentHTML('beforeend',aRow({t:'',p:''}));return box.lastElementChild}
+function saveEdit(asRound){const q=$('#eQ').value.trim();if(!q){toast('Type the question first');$('#eQ').focus();return}
+ const a=[...document.querySelectorAll('#eA .ar')].map(r=>({t:r.querySelector('.at').value.trim(),p:+r.querySelector('.ap').value||0})).filter(x=>x.t).sort((x,y)=>y.p-x.p);
+ if(!a.length){toast('Add at least one answer');return}
+ const data={q,a,tag:$('#eTag').value.trim(),kind:$('#eKind').value};let id=edit.id;
+ if(id)Object.assign(byId(id),data);else{id=nid();G.lib.unshift(Object.assign({id},data))}
+ saveG();closeDlg();if(asRound)addTo('r',id);else renderSetup();toast(asRound?'Saved and added as a round':'Saved')}
+function delEdit(){if(!delArm){delArm=true;$('#eDel').textContent='Click again to delete';return}
+ const id=edit.id;G.lib=G.lib.filter(x=>x.id!==id);G.game.rounds=G.game.rounds.filter(r=>r.id!==id);G.game.fm=G.game.fm.filter(x=>x!==id);
+ saveG();closeDlg();renderSetup();toast('Deleted')}
+function closeDlg(){$('#dlg').hidden=true;$('#dlgBox').innerHTML='';edit=null}
+
+/* paste a list */
+function libText(){let out='',g=null;G.lib.forEach(it=>{if(it.tag!==g){g=it.tag;out+=`\nGAME: ${g||'Ungrouped'}\n`}out+=`${it.kind==='f'?'FAST':'ROUND'}: ${it.q}\n`+it.a.map(a=>`${a.t} | ${a.p}`).join('\n')+'\n\n'});return out.trim()+'\n'}
+function openImport(){edit=null;
+ $('#dlgBox').innerHTML=`<h3>Paste a list</h3>
+ <p>Paste questions in bulk, like the lists you found online: a numbered question (<code>12. Name something…</code>) or a question ending in <code>?</code>, then its answers as <code>Water (44)</code> or <code>Water | 44</code>. Captions, ads and other lines it can't read are skipped.</p>
+ <label class="fl">Group for these questions<input id="iTag" list="tagList2" placeholder="e.g. Christmas 2026"></label>
+ <datalist id="tagList2">${tags().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <textarea id="iText" rows="12" spellcheck="false" aria-label="Questions to add"></textarea>
+ <div class="lbl" id="iStat">Nothing pasted yet.</div>
+ <div class="row"><button class="b gold" id="iGo">Add to library</button><button class="b" id="eCancel">Cancel</button><button class="b" id="iCopy">Copy whole library as text</button></div>`;
+ $('#dlg').hidden=false;$('#iText').focus()}
+function importItems(){return parseItems($('#iText').value,$('#iTag').value.trim()).items.filter(it=>it.a.length>=2)}
+
+$('#dlg').addEventListener('click',e=>{const t=e.target;
+ if(t===$('#dlg')||t.id==='eCancel')closeDlg();
+ else if(t.id==='eAdd'){const r=addARow();r&&r.querySelector('.at').focus()}
+ else if(t.closest('[data-ax]')){t.closest('.ar').remove();sumA()}
+ else if(t.id==='eSave')saveEdit(false);
+ else if(t.id==='eSaveR')saveEdit(true);
+ else if(t.id==='eDel')delEdit();
+ else if(t.id==='iGo'){const its=importItems();if(!its.length){toast('No questions with answers found');return}G.lib.push(...its);saveG();const tg=$('#iTag').value.trim();closeDlg();if(tg)$('#lTag').value='';renderSetup();if(tg){$('#lTag').value=tg;renderLib()}toast(`Added ${its.length} question${its.length===1?'':'s'}`)}
+ else if(t.id==='iCopy'){const txt=libText();try{navigator.clipboard.writeText(txt).then(()=>toast('Library copied'),()=>{$('#iText').value=txt;$('#iText').select();toast('Press Ctrl+C to copy')})}catch(x){$('#iText').value=txt;$('#iText').select();toast('Press Ctrl+C to copy')}}});
+$('#dlg').addEventListener('input',e=>{if(e.target.closest('#eA'))sumA();if(e.target.id==='iText'||e.target.id==='iTag'){const its=importItems();$('#iStat').textContent=its.length?`Found ${its.length} question${its.length===1?'':'s'}: ${its.slice(0,3).map(x=>short(x.q)).join(' · ')}${its.length>3?' …':''}`:'No questions with answers found yet.'}});
+$('#dlg').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeDlg();return}
+ if(e.key==='Enter'&&e.target.closest('#eA')){e.preventDefault();const row=e.target.closest('.ar');
+  if(e.target.classList.contains('at')){row.querySelector('.ap').focus();return}
+  const nx=row.nextElementSibling||addARow();nx&&nx.querySelector('.at').focus()}});
+
+/* ---------- players, face-off rotation, phones ---------- */
+const teamP=t=>(S.players||[]).filter(p=>p.team===t);
+const upP=t=>{const l=teamP(t);if(!l.length)return null;const a=((S.adj||[])[t]||0);return l[(((S.r+a)%l.length)+l.length)%l.length]};
+const cut=(s,n=12)=>s.length>n?s.slice(0,n-1)+'…':s;
+function qrSvg(url){try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
+let peer=null,joinUrl='',netState='',pushT=null;const conns=new Map();
+function peerOpts(){const o={debug:0},h=QS.get('peerhost');if(h){o.host=h;o.port=+QS.get('peerport')||9000;o.path=QS.get('peerpath')||'/';o.secure=QS.get('peersecure')==='1'}return o}
+const passQS=()=>['peerhost','peerport','peerpath','peersecure'].filter(k=>QS.get(k)).map(k=>`&${k}=${encodeURIComponent(QS.get(k))}`).join('');
+function startHost(){
+ let framed=true;try{framed=window.self!==window.top}catch(e){}
+ if(!/^https?:$/.test(location.protocol)){netState='Phone buzzers need the game on a web address, like your GitHub Pages copy.';return}
+ if(framed){netState='Phone buzzers work from your GitHub Pages copy, not inside Claude.';return}
+ if(!window.Peer){netState='Couldn’t load the phone connection library. Check the internet connection and reload.';return}
+ let id=store.get('room');const fresh=()=>{id='ffn-'+Math.random().toString(36).slice(2,8);store.set('room',id)};if(!id)fresh();
+ let tries=0;
+ const go=()=>{netState='Starting phone connections…';peer=new Peer(id,peerOpts());
+  peer.on('open',pid=>{tries=0;joinUrl=location.origin+location.pathname+'?join='+encodeURIComponent(pid)+passQS();netState='Phones can scan the code on the title screen to join.';commit()});
+  peer.on('connection',c=>{c.on('data',d=>onPhone(c,d));c.on('close',()=>{if(c._pid&&conns.get(c._pid)===c){conns.delete(c._pid);const p=S.players.find(x=>x.id===c._pid);if(p){p.on=false;commit()}}})});
+  peer.on('disconnected',()=>{setTimeout(()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',e=>{
+   if(e.type==='unavailable-id'){peer.destroy();if(++tries<4){netState='Waiting for the room code to free up…';renderDock();setTimeout(go,4000)}else{fresh();tries=0;go()}}
+   else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){netState='Phone connection problem. Retrying…';renderDock();setTimeout(()=>{try{if(peer.destroyed)go();else if(peer.disconnected)peer.reconnect()}catch(x){}},4000)}})};
+ go()}
+function onPhone(c,d){if(!d||typeof d!=='object')return;
+ if(d.type==='hello'){const pid=String(d.pid||'').slice(0,40),name=String(d.name||'').trim().slice(0,20)||'Player';if(!pid)return;
+  let p=S.players.find(x=>x.id===pid);
+  if(!p){p={id:pid,name,kind:'phone',team:-1,on:true};S.players.push(p);if(S.view==='title')snd('tick')}else{p.name=name;p.on=true}
+  c._pid=pid;const old=conns.get(pid);if(old&&old!==c)try{old.close()}catch(e){}conns.set(pid,c);commit();return}
+ const p=S.players.find(x=>x.id===c._pid);if(!p)return;
+ if(d.type==='buzz'&&S.armed&&S.view==='round'&&$('#setup').hidden&&p.team>=0&&upP(p.team)?.id===p.id)buzzIn(p.team,p.name)}
+function pubView(){
+ const r=R(),rounds=P.rounds.map((x,i)=>({q:'',a:[],mult:x.mult,n:x.n,sd:x.sd}));
+ if(P.rounds[S.r])rounds[S.r]=Object.assign({},r,{a:r.a.map((a,i)=>S.rev[i]?a:{t:'',p:0})});
+ const fq=FMQ().map((q,i)=>({q:S.fm.showQ&&S.fm.qi===i?q.q:'',a:[]}));
+ const s=JSON.parse(JSON.stringify(S));s.fm.cells=s.fm.cells.map(col=>col.map(c=>({t:c.sT?c.t:'',p:c.sP?c.p:0,sT:c.sT,sP:c.sP})));
+ return{G:{title:G.title,teams:G.teams,winAt:G.winAt,fmTarget:G.fmTarget,keys:G.keys,showFmt:G.showFmt,fmT:G.fmT},P:{rounds,sets:[{g:'',q:fq}]},S:s}}
+function pushPhones(){if(!conns.size||pushT)return;pushT=setTimeout(()=>{pushT=null;const v=Object.assign({type:'state'},pubView());conns.forEach(c=>{try{if(c.open)c.send(v)}catch(e){}})},60)}
+function movePlayer(id,t){const i=S.players.findIndex(p=>p.id===id);if(i<0)return;const p=S.players[i];
+ if(t>=0&&p.team!==t&&teamP(t).length>=10){toast(`${G.teams[t]} already has 10 players`);return}
+ S.players.splice(i,1);p.team=t;S.players.push(p);commit()}
+function upPlayer(id){const p=S.players.find(x=>x.id===id),l=teamP(p?.team),k=l.indexOf(p);if(k<1)return;
+ const a=S.players.indexOf(l[k-1]),b=S.players.indexOf(p);[S.players[a],S.players[b]]=[S.players[b],S.players[a]];commit()}
+function delPlayer(id){const c=conns.get(id);if(c){try{c.send({type:'kicked'});setTimeout(()=>c.close(),300)}catch(e){}conns.delete(id)}S.players=S.players.filter(p=>p.id!==id);commit()}
+function addKeyPlayer(t){const inp=$('#kName'),name=(inp?.value||'').trim().slice(0,20);if(!name){toast('Type a name first');inp&&inp.focus();return}
+ if(teamP(t).length>=10){toast(`${G.teams[t]} already has 10 players`);return}
+ S.players.push({id:'k'+nid(),name,kind:'key',team:t,on:true});inp.value='';commit();const n=$('#kName');n&&n.focus()}
+function playersDock(){const ps=S.players||[];
+ const chip=p=>`<div class="pc${p.kind==='phone'&&!p.on?' off':''}"><span class="pn2"><b>${esc(p.name)}</b><small>${p.kind==='phone'?(p.on?'phone':'phone · offline'):'keyboard'}</small></span>${p.team<0?[0,1].map(t=>`<button class="ib" data-a="pteam" data-v="${t}" data-id="${p.id}">${t?'':'◀ '}${esc(cut(G.teams[t]))}${t?' ▶':''}</button>`).join(''):`<button class="ib" data-a="pup" data-id="${p.id}" aria-label="Move ${esc(p.name)} up">↑</button><button class="ib" data-a="pteam" data-v="${1-p.team}" data-id="${p.id}" title="Switch team">⇄</button><button class="ib" data-a="pteam" data-v="-1" data-id="${p.id}" title="Back to just joined">↺</button>`}<button class="ib x" data-a="pdel" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></div>`;
+ const wait=ps.filter(p=>p.team<0);
+ return `<div class="players">
+  <div class="pcol"><h4>Just joined <span>${wait.length}</span></h4>${wait.map(chip).join('')||'<p class="lbl">Names show up here as phones join.</p>'}</div>
+  ${[0,1].map(t=>`<div class="pcol"><h4>${esc(G.teams[t])} <span>${teamP(t).length}/10</span></h4>${teamP(t).map(chip).join('')||'<p class="lbl">No players yet.</p>'}</div>`).join('')}
+  <div class="pcol"><h4>Add a keyboard player</h4><input id="kName" class="sc" style="width:100%" maxlength="20" placeholder="Name" aria-label="Keyboard player name">
+   <div class="grp" style="margin-top:6px">${[0,1].map(t=>`<button class="b sm" data-a="kadd" data-v="${t}">Add to ${esc(cut(G.teams[t]))}</button>`).join('')}</div>
+   <p class="lbl">${esc(netState)}${joinUrl?` <a href="${esc(joinUrl)}" target="_blank" rel="noopener" style="color:var(--gold)">Open the join page</a>`:''}</p></div></div>`}
+
+/* phone */
+function startPhone(){
+ document.body.classList.add('phone');$('#dock').remove();$('#setup').remove();
+ const vp=document.querySelector('meta[name=viewport]');vp.content+=',viewport-fit=cover';
+ document.body.insertAdjacentHTML('beforeend',`<footer id="pbar"><div id="pmsg">Connecting…</div><button id="pbuzz" disabled>Wait</button></footer>
+ <div id="pjoin"><form id="pform"><h1 id="ptitle">Family Feud Night</h1><p>Type your name to join the game.</p><input id="pname" maxlength="20" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button class="b gold">Join the game</button><p id="perr" class="lbl"></p></form></div>`);
+ $('#stage').innerHTML='<div class="wait">Join below to see the board.</div>';
+ let pid=store.get('pid');if(!pid){pid='p'+Math.random().toString(36).slice(2,10);store.set('pid',pid)}
+ const nm=store.get('pname');if(nm)$('#pname').value=nm;
+ let pp=null,conn=null,name='',joined=false,waitT=null,armSeen=false,fxSeen=null;
+ const status=m=>{$('#pmsg').textContent=m};
+ const retry=(ms=3000)=>{clearTimeout(waitT);waitT=setTimeout(()=>{if(joined&&!(conn&&conn.open))connect()},ms)};
+ function connect(){
+  if(!window.Peer){$('#perr').textContent='Couldn’t load. Check your internet connection and reload this page.';return}
+  if(!pp||pp.destroyed){pp=new Peer(peerOpts());
+   pp.on('open',openConn);
+   pp.on('error',e=>{status(e.type==='peer-unavailable'?'Can’t find the game. Is the host’s game open? Retrying…':'Connection problem. Retrying…');retry()});
+   pp.on('disconnected',()=>{setTimeout(()=>{try{!pp.destroyed&&pp.reconnect()}catch(e){}},1500)})}
+  else if(pp.open)openConn()}
+ function openConn(){try{conn&&conn.close()}catch(e){}
+  conn=pp.connect(JOIN,{reliable:true,serialization:'json'});
+  conn.on('open',()=>{conn.send({type:'hello',pid,name});status('Connected!')});
+  conn.on('data',d=>{if(!d)return;
+   if(d.type==='state'){G=d.G;P=d.P;S=d.S;$('#ptitle').textContent=G.title;renderStage();ui()}
+   else if(d.type==='kicked'){joined=false;status('The host removed you from the game.');$('#pjoin').hidden=false}});
+  conn.on('close',()=>{if(joined){status('Lost the connection. Reconnecting…');retry(2000)}})}
+ function ui(){const me=(S.players||[]).find(p=>p.id===pid),b=$('#pbuzz');
+  if(!me){status('Connecting…');b.disabled=true;b.textContent='Wait';return}
+  if(S.fx&&S.fx.id!==fxSeen?.id)fxSeen={id:S.fx.id,at:Date.now()};
+  let msg=me.team>=0?`${me.name} · ${G.teams[me.team]}`:`${me.name} · the host will put you on a team`,lab='Watch the board',on=false,won=false;
+  if(me.team>=0&&S.view==='round'){const mine=upP(me.team)?.id===me.id,them=upP(1-me.team);
+   if(mine){msg=`You’re up for the face-off${them?' against '+them.name:''}!`;
+    const f=S.fx,recent=f&&f.k==='bz'&&fxSeen&&Date.now()-fxSeen.at<20000;
+    if(S.armed){on=true;lab='BUZZ!';if(!armSeen){armSeen=true;try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}}
+    else if(recent){won=f.t===me.team&&f.name===me.name;lab=won?'You were first!':`${f.name||G.teams[f.t]} was first`}
+    else lab='Get ready…'}
+   else{const a=upP(0),c=upP(1);lab=a||c?`Face-off: ${a?a.name:G.teams[0]} vs ${c?c.name:G.teams[1]}`:'Watch the board'}}
+  if(!S.armed)armSeen=false;
+  status(msg);b.disabled=!on;b.textContent=lab;b.classList.toggle('won',won);if(won||!on)b.classList.remove('hit')}
+ $('#pbuzz').addEventListener('pointerdown',e=>{const b=e.currentTarget;if(b.disabled)return;e.preventDefault();b.disabled=true;b.textContent='Buzzed!';try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}try{conn.send({type:'buzz'})}catch(x){}});
+ $('#pform').addEventListener('submit',e=>{e.preventDefault();name=$('#pname').value.trim().slice(0,20);if(!name){$('#pname').focus();return}
+  store.set('pname',name);joined=true;$('#pjoin').hidden=true;status('Connecting…');
+  if(conn&&conn.open)conn.send({type:'hello',pid,name});else connect()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&!(conn&&conn.open))connect()})}
+
+/* ---------- start ---------- */
+if(PHONE)startPhone();
+else if(BOARD){$('#dock').remove();$('#setup').remove();document.body.style.gridTemplateRows='1fr';
+ if(window.opener){$('#stage').innerHTML='<div class="wait">Connecting to the host window…</div>';try{opener.postMessage({feud:1,hello:1},'*')}catch(e){}}
+ else $('#stage').innerHTML='<div class="wait">Open this board from the host window’s “Open TV window” button.</div>'}
+else{S.players=(S.players||[]).map(p=>Object.assign(p,{on:p.kind!=='phone'}));if(!S.adj)S.adj=[0,0];ensureRev();startHost();commit();if(first)openSetup()}
 }
 </script>
 </body>
-</html>
